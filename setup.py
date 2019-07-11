@@ -33,6 +33,14 @@ def _check_add_criteo_environment(package_name):
     return package_name
 
 
+
+def _check_add_criteo_environment(package_name):
+    if "CRITEO_ENV" in os.environ:
+        return package_name + "+criteo"
+
+    return package_name
+
+
 setup(
     name='mlflow',
     version=_check_add_criteo_environment(version),
