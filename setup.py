@@ -33,26 +33,6 @@ def _check_add_criteo_environment(package_name):
     return package_name
 
 
-
-def _check_add_criteo_environment(package_name):
-    # Check both case because soon criteois.lan will change to crto.in
-    if "JENKINS_URL" in os.environ and ("criteois.lan" in os.environ["JENKINS_URL"]
-                                        or "crto.in" in os.environ["JENKINS_URL"]):
-        return package_name + "+criteo"
-
-    return package_name
-
-
-
-def _check_add_criteo_environment(package_name):
-    # Check both case because soon criteois.lan will change to crto.in
-    if "JENKINS_URL" in os.environ and ("criteois.lan" in os.environ["JENKINS_URL"]
-                                        or "crto.in" in os.environ["JENKINS_URL"]):
-        return package_name + "+criteo"
-
-    return package_name
-
-
 setup(
     name='mlflow',
     version=_check_add_criteo_environment(version),
