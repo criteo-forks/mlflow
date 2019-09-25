@@ -12,6 +12,7 @@ import sqlalchemy
 import time
 import mlflow
 import uuid
+import pandas as pd
 
 import mlflow.db
 from mlflow.entities import ViewType, RunTag, SourceType, RunStatus, Experiment, Metric, Param
@@ -1275,6 +1276,48 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         for _ in range(3):
             invoke_cli_runner(mlflow.db.commands, ['upgrade', self.db_url])
             assert _get_schema_version(engine) == SqlAlchemyStore._get_latest_schema_revision()
+
+    def test_big_experiment(self):
+        experiment_id = self.store.create_experiment('test_experiment')
+        run_uuids = []
+        for nb_run in range(1000):
+            run_uuids.append(self.store.create_run(experiment_id=experiment_id,
+                                                   start_time=time.time(),
+                                                   tags=(),
+                                                   user_id='Anderson').info.run_uuid)
+        metrics_list = []
+        tags_list = []
+        params_list = []
+        for run_uuid in run_uuids:
+            for i in range(100):
+                metric = {
+                    'key': 'key',
+                    'value': i,
+                    'timestamp': i * 2,
+                    'step': i * 3,
+                    'is_nan': 0,
+                    'run_uuid': run_uuid
+                }
+                metrics_list.append(metric)
+                tag = {
+                    'key': "tkey-%s" % i,
+                    'value': "tval-%s" % i,
+                    'run_uuid': run_uuid
+                }
+                tags_list.append(tag)
+                param = {
+                    'key': "pkey-%s" % i,
+                    'value': "pval-%s" % i,
+                    'run_uuid': run_uuid
+                }
+                params_list.append(param)
+        metrics = pd.DataFrame(metrics_list)
+        metrics.to_sql('metrics', self.store.engine, if_exists='append', index=False)
+        params = pd.DataFrame(params_list)
+        params.to_sql('params', self.store.engine, if_exists='append', index=False)
+        tags = pd.DataFrame(tags_list)
+        tags.to_sql('tags', self.store.engine, if_exists='append', index=False)
+        runs = self.store.search_runs([experiment_id], None, ViewType.ALL, max_results=100)
 
 
 class TestSqlAlchemyStoreSqliteMigratedDB(TestSqlAlchemyStoreSqlite):
