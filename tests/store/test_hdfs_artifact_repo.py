@@ -4,12 +4,12 @@ from tempfile import NamedTemporaryFile
 
 import mock
 import pytest
-from mock import call
+from mock import call, mock_open
 from pyarrow import HadoopFileSystem
 
 from mlflow.entities import FileInfo
 from mlflow.store.hdfs_artifact_repo import HdfsArtifactRepository, _resolve_base_path, \
-    _relative_path_remote, _parse_extra_conf
+    _relative_path_remote, _parse_extra_conf, _download_hdfs_file
 from mlflow.utils.file_utils import TempDir
 
 
@@ -111,10 +111,10 @@ def test_list_artifacts_root(hdfs_system_mock):
     expected = [FileInfo('model', True, 0)]
 
     hdfs_system_mock.return_value.ls.return_value = [{
-            'kind': 'directory',
-            'name': 'hdfs://host/some/path/model',
-            'size': 0,
-            }]
+        'kind': 'directory',
+        'name': 'hdfs://host/some/path/model',
+        'size': 0,
+    }]
 
     actual = repo.list_artifacts()
 
@@ -130,20 +130,20 @@ def test_list_artifacts_nested(hdfs_system_mock):
                 FileInfo('model/MLmodel', False, 33)]
 
     hdfs_system_mock.return_value.ls.return_value = [{
-            'kind': 'file',
-            'name': 'hdfs://host/some/path/model/conda.yaml',
-            'size': 33,
-            },
-            {
-            'kind': 'file',
+        'kind': 'file',
+        'name': 'hdfs://host/some/path/model/conda.yaml',
+        'size': 33,
+    },
+        {
+        'kind': 'file',
             'name': 'hdfs://host/some/path/model/model.pkl',
             'size': 33,
-            },
-            {
-            'kind': 'file',
+    },
+        {
+        'kind': 'file',
             'name': 'hdfs://host/some/path/model/MLmodel',
             'size': 33,
-            }]
+    }]
 
     actual = repo.list_artifacts('model')
 
@@ -171,9 +171,23 @@ def test_relative_path():
 
 def test_parse_extra_conf():
     assert _parse_extra_conf("fs.permissions.umask-mode=022,some_other.extra.conf=abcd") == \
-           {'fs.permissions.umask-mode': '022',
+        {'fs.permissions.umask-mode': '022',
             'some_other.extra.conf': 'abcd'}
     assert _parse_extra_conf(None) is None
 
     with pytest.raises(Exception):
         _parse_extra_conf("missing_equals_sign")
+
+
+def test_download_artifacts():
+    expected_data = b"hello"
+    artifact_path = "test.txt"
+    # mock hdfs
+    hdfs = mock.Mock()
+    hdfs.open = mock_open(read_data=expected_data)
+
+    with TempDir() as tmp_dir:
+        _download_hdfs_file(hdfs, artifact_path,
+                            os.path.join(tmp_dir.path(), artifact_path))
+        with open(os.path.join(tmp_dir.path(), artifact_path), "rb") as fd:
+            assert expected_data == fd.read()
