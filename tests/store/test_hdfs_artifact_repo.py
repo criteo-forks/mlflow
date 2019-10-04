@@ -8,10 +8,10 @@ from mock import call, mock_open
 from pyarrow import HadoopFileSystem
 
 from mlflow.entities import FileInfo
-from mlflow.store.hdfs_artifact_repo import (HdfsArtifactRepository, _resolve_base_path,
-                                             _relative_path_remote, _parse_extra_conf,
-                                             _download_hdfs_file, _parse_har_filesystem,
-                                             HdfsArtifactRepositoryException)
+
+from mlflow.store.hdfs_artifact_repo import HdfsArtifactRepository, _resolve_base_path, \
+    _relative_path_remote, _parse_extra_conf, _download_hdfs_file, _parse_har_filesystem, \
+    HdfsArtifactRepositoryException
 from mlflow.utils.file_utils import TempDir
 
 
@@ -194,7 +194,6 @@ def test_download_artifacts():
         with open(os.path.join(tmp_dir.path(), artifact_path), "rb") as fd:
             assert expected_data == fd.read()
 
-
 @pytest.mark.parametrize("uri,expected_path,expected_uri",
                          [("har://hdfs-root/user/j.doe/myarchive.har/",
                            "har://hdfs-root/user/j.doe/myarchive.har",
@@ -214,3 +213,4 @@ def test_har_resolve_connection_params(uri, expected_path, expected_uri):
                                  "har:///hdfs-root/user/j.doe/har/"])
 def test_har_resolve_wrong_path(uri):
     _parse_har_filesystem(uri)
+
