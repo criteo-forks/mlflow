@@ -165,7 +165,7 @@ def hdfs_system(host, port):
 
     if host and host.startswith("har://"):
         _logger.info(
-            "Hadoop archive can be open only by libhdfs. Override MLFLOW_HDFS_DRIVER setting.")
+            "Hadoop archive can be open only by libhdfs. Ignoring MLFLOW_HDFS_DRIVER setting.")
         driver = "libhdfs"
     else:
         driver = os.getenv('MLFLOW_HDFS_DRIVER') or 'libhdfs'
