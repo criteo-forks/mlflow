@@ -1,5 +1,6 @@
 from mlflow.utils.file_utils import TempDir
 import os
+import shlex
 import sys
 from tempfile import NamedTemporaryFile
 
