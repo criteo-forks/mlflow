@@ -8,7 +8,7 @@ from mlflow.store.artifact.artifact_repository_registry import get_artifact_repo
 from mlflow.tracking import _get_store
 from mlflow.tracking.artifact_utils import _download_artifact_from_uri
 from mlflow.utils.proto_json_utils import message_to_json
-from mlflow.store.hdfs_artifact_repo import HdfsArtifactRepository, archive_artifacts, \
+from mlflow.store.artifact.hdfs_artifact_repo import HdfsArtifactRepository, archive_artifacts, \
     remove_folder
 
 _logger = logging.getLogger(__name__)
