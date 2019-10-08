@@ -218,7 +218,7 @@ def test_har_resolve_wrong_path(uri):
 
 
 @mock.patch("subprocess.check_output")
-@mock.patch("mlflow.store.hdfs_artifact_repo.remove_folder")
+@mock.patch("mlflow.store.artifact.hdfs_artifact_repo.remove_folder")
 def test_archive_artifacts(mock_remove_folder, mock_checkoutput):
     run_folder = "hdfs://root/user/j.doe/experiment/1/xxxyyy"
     mock_hdfs_artifact_repo = mock.Mock(spec=HdfsArtifactRepository)

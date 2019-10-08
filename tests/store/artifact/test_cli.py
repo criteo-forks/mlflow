@@ -108,7 +108,7 @@ def gen_mock_store(artifact_uri):
     return mock_store
 
 
-@mock.patch("mlflow.store.cli._get_store")
+@mock.patch("mlflow.store.artifact.cli._get_store")
 def test_archive_hdfs_artifacts_non_hdfs_raises_error(mock_get_store):
     mock_store = gen_mock_store("ftp://ftpserver/to/myartifacts")
     mock_get_store.return_value = mock_store
@@ -116,9 +116,9 @@ def test_archive_hdfs_artifacts_non_hdfs_raises_error(mock_get_store):
     assert 1 == res.exit_code
 
 
-@mock.patch("mlflow.store.cli._get_store")
-@mock.patch("mlflow.store.cli.archive_artifacts")
-@mock.patch("mlflow.store.cli.remove_folder")
+@mock.patch("mlflow.store.artifact.cli._get_store")
+@mock.patch("mlflow.store.artifact.cli.archive_artifacts")
+@mock.patch("mlflow.store.artifact.cli.remove_folder")
 def test_archive_hdfs_artifacts(mock_remove_folder, mock_archive_artifacts, mock_get_store):
     mock_store = gen_mock_store("hdfs:///path/to/myartifacts")
     mock_archive_artifacts.return_value = "har://hdfs-root/path/to/artifact.har"
