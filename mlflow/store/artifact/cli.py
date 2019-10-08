@@ -126,7 +126,7 @@ def download_artifacts(run_id, artifact_path, artifact_uri):
 
 
 @commands.command("archive-hdfs-artifacts")
-@click.option("--run-id", "-r", help="Run ID to archive the artifacts")
+@click.option("--run-id", "-r", required=True, help="Run ID to archive the artifacts")
 def archive_hdfs_artifacts(run_id):
     """
     Pack into an hadoop archive a folder on HDFS. Only HdfsArtifactStore supported

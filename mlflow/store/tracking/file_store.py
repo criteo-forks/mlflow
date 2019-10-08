@@ -682,4 +682,4 @@ class FileStore(AbstractStore):
             raise MlflowException(e, INTERNAL_ERROR)
 
     def update_artifacts_location(self, run_id, new_artifacts_location):
-        raise ValueError("Use FileStore, aritfacts cannot be moved")
+        raise ValueError("Artifacts cannot be moved with FileStore backend")

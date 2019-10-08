@@ -276,8 +276,7 @@ def archive_artifacts(hdfs_artifact_repository, dest_path, archive_name):
         "{list_artifacts} {dest_path}".format(
             archive_name=archive_name, artifact_path=hdfs_artifact_repository.path,
             list_artifacts=list_artifacts, dest_path=dest_path)
-    print(
-        "Command to execute to archive artifacts: {cmd}".format(cmd=cmd))
+    _logger.info("Command to execute to archive artifacts: %s", cmd)
     subprocess.check_output(shlex.split(cmd))
     _, _, path_in_hdfs = _resolve_connection_params(dest_path)
     return "har://hdfs-{host}{path_in_hdfs}/{archive_name}".format(
