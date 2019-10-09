@@ -1339,15 +1339,10 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
                 fetched_run = store.get_run(run_id=run_id)
                 assert fetched_run.data.metrics == expected_metrics
 
-    def test_search_runs_returns_expected_results_with_large_experiment(self):
-        """
-        This case tests the SQLAlchemyStore implementation of the SearchRuns API to ensure
-        that search queries over an experiment containing many runs, each with a large number
-        of metrics, parameters, and tags, are performant and return the expected results.
-        """
+    def _generate_large_data(self, nb_runs=1000):
         experiment_id = self.store.create_experiment('test_experiment')
         run_ids = []
-        for _ in range(1000):
+        for _ in range(nb_runs):
             run_ids.append(self.store.create_run(
                 experiment_id=experiment_id,
                 start_time=time.time(),
@@ -1386,9 +1381,18 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         params.to_sql('params', self.store.engine, if_exists='append', index=False)
         tags = pd.DataFrame(tags_list)
         tags.to_sql('tags', self.store.engine, if_exists='append', index=False)
+        return experiment_id, run_ids
+
+    def test_search_runs_returns_expected_results_with_large_experiment(self):
+        """
+        This case tests the SQLAlchemyStore implementation of the SearchRuns API to ensure
+        that search queries over an experiment containing many runs, each with a large number
+        of metrics, parameters, and tags, are performant and return the expected results.
+        """
+        experiment_id, run_ids = self._generate_large_data()
 
         run_results = self.store.search_runs([experiment_id], None, ViewType.ALL, max_results=100)
-        assert len(run_results) > 0
+        assert len(run_results) == 100
         assert set([run.info.run_id for run in run_results]).issubset(set(run_ids))
 
 
