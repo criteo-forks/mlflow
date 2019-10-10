@@ -131,9 +131,6 @@ def archive_hdfs_artifacts(run_id):
     """
     Pack into an hadoop archive a folder on HDFS. Only HdfsArtifactStore supported
     """
-    if run_id is None:
-        _logger.error("``--run-id`` must be provided.")
-        sys.exit(1)
     store = _get_store()
     artifact_uri = store.get_run(run_id).info.artifact_uri
     artifact_repo = get_artifact_repository(artifact_uri)

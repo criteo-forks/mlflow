@@ -47940,7 +47940,7 @@ public final class Service {
       "\022\007\n\003JOB\020\002\022\013\n\007PROJECT\020\003\022\t\n\005LOCAL\020\004\022\014\n\007UNK" +
       "NOWN\020\350\007*M\n\tRunStatus\022\013\n\007RUNNING\020\001\022\r\n\tSCH" +
       "EDULED\020\002\022\014\n\010FINISHED\020\003\022\n\n\006FAILED\020\004\022\n\n\006KI" +
-      "LLED\020\0052\300\037\n\rMlflowService\022\246\001\n\023getExperime" +
+      "LLED\020\0052\276\037\n\rMlflowService\022\246\001\n\023getExperime" +
       "ntByName\022\033.mlflow.GetExperimentByName\032$." +
       "mlflow.GetExperimentByName.Response\"L\362\206\031" +
       "H\n,\n\003GET\022\037/mlflow/experiments/get-by-nam" +
@@ -48030,18 +48030,18 @@ public final class Service {
       "etMetricHistory.Response\"v\362\206\031r\n(\n\003GET\022\033/" +
       "mlflow/metrics/get-history\032\004\010\002\020\000\n0\n\003GET\022" +
       "#/preview/mlflow/metrics/get-history\032\004\010\002" +
-      "\020\000\020\001*\022Get Metric History\022\375\001\n\027updateArtif" +
+      "\020\000\020\001*\022Get Metric History\022\373\001\n\027updateArtif" +
       "actsLocation\022\037.mlflow.UpdateArtifactsLoc" +
       "ation\032(.mlflow.UpdateArtifactsLocation.R" +
-      "esponse\"\226\001\362\206\031\221\001\n4\n\004POST\022&/mlflow/runs/up" +
-      "date-artifacts-location\032\004\010\002\020\000\n<\n\004POST\022./" +
-      "preview/mlflow/runs/update-artifacts-loc" +
-      "ation\032\004\010\002\020\000\020\001*\031Update Artifacts Location" +
-      "\022\236\001\n\010logBatch\022\020.mlflow.LogBatch\032\031.mlflow" +
-      ".LogBatch.Response\"e\362\206\031a\n$\n\004POST\022\026/mlflo" +
-      "w/runs/log-batch\032\004\010\002\020\000\n,\n\004POST\022\036/preview" +
-      "/mlflow/runs/log-batch\032\004\010\002\020\000\020\001*\tLog Batc" +
-      "hB\036\n\024org.mlflow.api.proto\220\001\001\342?\002\020\001"
+      "esponse\"\224\001\362\206\031\217\001\n3\n\003PUT\022&/mlflow/runs/upd" +
+      "ate-artifacts-location\032\004\010\002\020\000\n;\n\003PUT\022./pr" +
+      "eview/mlflow/runs/update-artifacts-locat" +
+      "ion\032\004\010\002\020\000\020\001*\031Update Artifacts Location\022\236" +
+      "\001\n\010logBatch\022\020.mlflow.LogBatch\032\031.mlflow.L" +
+      "ogBatch.Response\"e\362\206\031a\n$\n\004POST\022\026/mlflow/" +
+      "runs/log-batch\032\004\010\002\020\000\n,\n\004POST\022\036/preview/m" +
+      "lflow/runs/log-batch\032\004\010\002\020\000\020\001*\tLog BatchB" +
+      "\036\n\024org.mlflow.api.proto\220\001\001\342?\002\020\001"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {

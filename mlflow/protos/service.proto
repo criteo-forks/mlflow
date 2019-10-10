@@ -406,18 +406,16 @@ service MlflowService {
     };
   }
 
-   // Log a param used for a run. A param is a key-value pair (string key,
-  // string value). Examples include hyperparameters used for ML model training and
-  // constant dates and values used in an ETL pipeline. A param can be logged only once for a run.
+  // Update Artifact location of an existing run.
   //
   rpc updateArtifactsLocation(UpdateArtifactsLocation) returns (UpdateArtifactsLocation.Response) {
     option (rpc) = {
       endpoints: [{
-        method: "POST",
+        method: "PUT",
         path: "/mlflow/runs/update-artifacts-location"
         since { major: 2, minor: 0 },
       }, {
-        method: "POST",
+        method: "PUT",
         path: "/preview/mlflow/runs/update-artifacts-location"
         since { major: 2, minor: 0 },
       }],
