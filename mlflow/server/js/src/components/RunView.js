@@ -350,8 +350,9 @@ class RunView extends Component {
               {' '}Artifacts
             </h2>
             {this.state.showArtifacts ?
-              <ArtifactPage runUuid={runUuid} isHydrated artifactsAreLoading={this.props.artifactsAreLoading}/> :
-              null
+              <ArtifactPage runUuid={runUuid}
+                isHydrated artifactsAreLoading={this.props.artifactsAreLoading}
+              /> : null
             }
           </div>
       </div>
@@ -377,7 +378,8 @@ const mapStateToProps = (state, ownProps) => {
   const latestMetrics = getLatestMetrics(runUuid, state);
   const runDisplayName = Utils.getRunDisplayName(tags, runUuid);
   const runName = Utils.getRunName(tags, runUuid);
-  return { run, experiment, params, tags, latestMetrics, runDisplayName, runName, artifactsAreLoading};
+  return { run, experiment, params, tags, latestMetrics,
+    runDisplayName, runName, artifactsAreLoading};
 };
 
 export default connect(mapStateToProps)(RunView);

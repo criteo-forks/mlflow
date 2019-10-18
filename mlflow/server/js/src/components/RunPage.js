@@ -27,7 +27,7 @@ class RunPage extends Component {
     this.props.dispatch(getRunApi(this.props.runUuid, this.state.getRunRequestId));
     this.props.dispatch(
       getExperimentApi(this.props.experimentId, this.state.getExperimentRequestId));
-    }
+  }
 
   componentDidMount() {
     this.props.dispatch(
@@ -39,9 +39,8 @@ class RunPage extends Component {
       <div className='App-content'>
         <RequestStateWrapper
           requestIds={[this.state.getRunRequestId,
-            // this.state.listArtifactRequestId,
             this.state.getExperimentRequestId]}
-          asyncRequestIds={[this.state.listArtifactRequestId,]}
+          asyncRequestIds={[this.state.listArtifactRequestId]}
         >
           {(isLoading, shouldRenderError, requests, asyncRequests) => {
             if (shouldRenderError) {
@@ -51,8 +50,12 @@ class RunPage extends Component {
               }
               return undefined;
             }
-            const getArtifactsRequest = Utils.getRequestWithId(asyncRequests, this.state.listArtifactRequestId);
-            const artifactsLoading = getArtifactsRequest === undefined ? true : getArtifactsRequest.active === true;
+            const getArtifactsRequest = Utils.getRequestWithId(
+              asyncRequests, this.state.listArtifactRequestId
+            );
+            const artifactsLoading = getArtifactsRequest === undefined ?
+              true :
+              getArtifactsRequest.active === true;
             return <RunView
               runUuid={this.props.runUuid}
               getMetricPagePath={(key) =>

@@ -206,7 +206,7 @@ class ArtifactView extends Component {
 
 
 const mapStateToProps = (state, ownProps) => {
-  const { runUuid, artifactsAreLoading } = ownProps;
+  const { runUuid } = ownProps;
   const artifactNode = getArtifacts(runUuid, state);
   const artifactRootUri = getArtifactRootUri(runUuid, state);
   return { artifactNode, artifactRootUri };

@@ -10,8 +10,11 @@ export class RequestStateWrapper extends Component {
     // Should this component render the child before all the requests are complete?
     shouldOptimisticallyRender: PropTypes.bool,
     requests: PropTypes.arrayOf(PropTypes.object).isRequired,
-    asyncRequests : PropTypes.arrayOf(PropTypes.object),
-    // (isLoading: boolean, shouldRenderError: boolean, requests, asyncRequests) => undefined | React Node.
+    asyncRequests: PropTypes.arrayOf(PropTypes.object),
+    // (isLoading: boolean,
+    //  shouldRenderError: boolean,
+    //  requests,
+    //  asyncRequests) => undefined | React Node.
     // This function is called when all requests are complete.
     // The function can choose to render an error view depending on the
     // type of errors received. If undefined is returned, then render the AppErrorBoundary view.
@@ -72,7 +75,9 @@ const triggerError = (requests) => {
 const mapStateToProps = (state, ownProps) => {
   return Object.assign({}, ownProps, {
     requests: getApis(ownProps.requestIds, state),
-    asyncRequests: ownProps.asyncRequestIds !== undefined ? getApis(ownProps.asyncRequestIds, state) : []
+    asyncRequests: ownProps.asyncRequestIds !== undefined ?
+      getApis(ownProps.asyncRequestIds, state) :
+      []
   });
 };
 
