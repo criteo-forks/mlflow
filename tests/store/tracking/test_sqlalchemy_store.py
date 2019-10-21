@@ -1349,13 +1349,15 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
                 tags=(),
                 user_id='Anderson').info.run_uuid)
 
+        current_run = 0
         metrics_list = []
         tags_list = []
         params_list = []
+        last_metrics_list = []
         for run_id in run_ids:
             for i in range(100):
                 metric = {
-                    'key': 'mkey-%s' % i,
+                    'key': 'mkey_%s' % i,
                     'value': i,
                     'timestamp': i * 2,
                     'step': i * 3,
@@ -1364,23 +1366,36 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
                 }
                 metrics_list.append(metric)
                 tag = {
-                    'key': "tkey-%s" % i,
-                    'value': "tval-%s" % i,
+                    'key': "tkey_%s" % i,
+                    'value': "tval_%s" % i,
                     'run_uuid': run_id,
                 }
                 tags_list.append(tag)
                 param = {
-                    'key': "pkey-%s" % i,
-                    'value': "pval-%s" % i,
+                    'key': "pkey_%s" % i,
+                    'value': "pval_%s" % i,
                     'run_uuid': run_id,
                 }
                 params_list.append(param)
+            last_metrics_list.append(
+                {
+                    'key': 'mkey_0',
+                    'value': current_run,
+                    'timestamp': 100 * 2,
+                    'step': 100 * 3,
+                    'is_nan': 0,
+                    'run_uuid': run_id,
+                }
+            )
+            current_run += 1
         metrics = pd.DataFrame(metrics_list)
         metrics.to_sql('metrics', self.store.engine, if_exists='append', index=False)
         params = pd.DataFrame(params_list)
         params.to_sql('params', self.store.engine, if_exists='append', index=False)
         tags = pd.DataFrame(tags_list)
         tags.to_sql('tags', self.store.engine, if_exists='append', index=False)
+        pd.DataFrame(last_metrics_list).to_sql(
+            'latest_metrics', self.store.engine, if_exists='append', index=False)
         return experiment_id, run_ids
 
     def test_search_runs_returns_expected_results_with_large_experiment(self):
@@ -1394,6 +1409,18 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         run_results = self.store.search_runs([experiment_id], None, ViewType.ALL, max_results=100)
         assert len(run_results) == 100
         assert set([run.info.run_id for run in run_results]).issubset(set(run_ids))
+
+    def test_search_runs_correctly_handles_filtering(self):
+        import logging
+        experiment_id, run_ids = self._generate_large_data(1000)
+
+        logging.basicConfig()
+        logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
+
+        run_results = self.store.search_runs([experiment_id],
+                                             "metrics.mkey_0 < 20 and metrics.mkey_0 >= 10 ",
+                                             ViewType.ALL, max_results=1000)
+        assert len(run_results) == 10
 
 
 class TestSqlAlchemyStoreSqliteMigratedDB(TestSqlAlchemyStoreSqlite):
