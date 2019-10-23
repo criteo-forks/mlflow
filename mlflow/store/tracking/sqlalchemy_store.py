@@ -591,14 +591,16 @@ class SqlAlchemyStore(AbstractStore):
             # that are otherwise executed at attribute access time under a lazy loading model.
             query = session.query(SqlRun)
 
-            for s in get_sqlalchemy_filter_clauses(filter_string, session):
-                query = query.join(s, SqlRun.run_uuid == s.c.run_uuid)
+            parsed = SearchUtils.parse_search_filter(filter_string)
+            for s in _get_sqlalchemy_filter_clauses(parsed, session):
+                query = query.join(s)
 
             filtered = query.distinct() \
                 .options(*self._get_eager_run_query_options()) \
                 .filter(
                     SqlRun.experiment_id.in_(experiment_ids),
-                    SqlRun.lifecycle_stage.in_(stages))\
+                    SqlRun.lifecycle_stage.in_(stages),
+                    *_get_attibutes_filtering_clauses(parsed)) \
                 .all()
             runs = [run.to_mlflow_entity() for run in filtered]
 
@@ -638,6 +640,30 @@ class SqlAlchemyStore(AbstractStore):
             run = session.query(SqlRun).filter_by(run_uuid=run_id).first()
             run.artifact_uri = new_artifacts_location
 
+
+def _get_attibutes_filtering_clauses(parsed):
+    clauses = []
+    for sed in parsed:
+        key_type = sed.get('type')
+        key = sed.get('key')
+        value = sed.get('value')
+        comparator = sed.get('comparator')
+        if SearchUtils.is_attribute(key_type, comparator):
+            if comparator == '>':
+                clauses.append(getattr(SqlRun, key) > value)
+            elif comparator == '>=':
+                clauses.append(getattr(SqlRun, key) >= value)
+            elif comparator == '=':
+                clauses.append(getattr(SqlRun, key) == value)
+            elif comparator == '!=':
+                clauses.append(getattr(SqlRun, key) != value)
+            elif comparator == '<=':
+                clauses.append(getattr(SqlRun, key) <= value)
+            elif comparator == '<':
+                clauses.append(getattr(SqlRun, key) < value)
+    return clauses
+
+
 def _to_sqlalchemy_filtering_statement(sed, session):
     key_type = sed.get('type')
     key = sed.get('key')
@@ -658,20 +684,7 @@ def _to_sqlalchemy_filtering_statement(sed, session):
         entity_key = SqlTag.key
         entity_value = SqlTag.value
     elif SearchUtils.is_attribute(key_type, comparator):
-        if comparator == '>':
-            return session.query(SqlRun).filter(getattr(SqlRun, key) > value).subquery()
-        elif comparator == '>=':
-            return session.query(SqlRun).filter(getattr(SqlRun, key) >= value).subquery()
-        elif comparator == '=':
-            return session.query(SqlRun).filter(getattr(SqlRun, key) == value).subquery()
-        elif comparator == '!=':
-            return session.query(SqlRun).filter(getattr(SqlRun, key) != value).subquery()
-        elif comparator == '<=':
-            return session.query(SqlRun).filter(getattr(SqlRun, key) <= value).subquery()
-        elif comparator == '<':
-            return session.query(SqlRun).filter(getattr(SqlRun, key) < value).subquery()
-        else:
-            return None
+        return None
     else:
         raise MlflowException("Invalid search expression type '%s'" % key_type,
                               error_code=INVALID_PARAMETER_VALUE)
@@ -691,10 +704,11 @@ def _to_sqlalchemy_filtering_statement(sed, session):
         return None
 
 
-def get_sqlalchemy_filter_clauses(filter_string, session):
-    """Adds filters to a sqlAlchemy Query based on a search filter string."""
-    if not filter_string:
-        return []
-
-    parsed = SearchUtils.parse_search_filter(filter_string)
-    return map(lambda stmt: _to_sqlalchemy_filtering_statement(stmt, session), parsed)
+def _get_sqlalchemy_filter_clauses(parsed, session):
+    """creates SqlAlchemy subqueries that will be inner-joined to SQLRun to act as multi-clause filters."""
+    filters = []
+    for stmt in parsed:
+        filter_query = _to_sqlalchemy_filtering_statement(stmt, session)
+        if filter_query is not None:
+            filters.append(filter_query)
+    return filters
