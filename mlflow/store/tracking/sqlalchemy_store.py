@@ -583,22 +583,26 @@ class SqlAlchemyStore(AbstractStore):
                                   INVALID_PARAMETER_VALUE)
 
         stages = set(LifecycleStage.view_type_to_stages(run_view_type))
+
         with self.ManagedSessionMaker() as session:
             # Fetch the appropriate runs and eagerly load their summary metrics, params, and
             # tags. These run attributes are referenced during the invocation of
             # ``run.to_mlflow_entity()``, so eager loading helps avoid additional database queries
             # that are otherwise executed at attribute access time under a lazy loading model.
-            queried_runs = session \
-                .query(SqlRun) \
+            query = session.query(SqlRun)
+
+            for s in get_sqlalchemy_filter_clauses(filter_string, session):
+                query = query.join(s, SqlRun.run_uuid == s.c.run_uuid)
+
+            filtered = query.distinct() \
                 .options(*self._get_eager_run_query_options()) \
                 .filter(
                     SqlRun.experiment_id.in_(experiment_ids),
-                    SqlRun.lifecycle_stage.in_(stages)) \
+                    SqlRun.lifecycle_stage.in_(stages))\
                 .all()
-            runs = [run.to_mlflow_entity() for run in queried_runs]
+            runs = [run.to_mlflow_entity() for run in filtered]
 
-        filtered = SearchUtils.filter(runs, filter_string)
-        sorted_runs = SearchUtils.sort(filtered, order_by)
+        sorted_runs = SearchUtils.sort(runs, order_by)
         runs, next_page_token = SearchUtils.paginate(sorted_runs, page_token, max_results)
         return runs, next_page_token
 
@@ -633,3 +637,64 @@ class SqlAlchemyStore(AbstractStore):
         with self.ManagedSessionMaker() as session:
             run = session.query(SqlRun).filter_by(run_uuid=run_id).first()
             run.artifact_uri = new_artifacts_location
+
+def _to_sqlalchemy_filtering_statement(sed, session):
+    key_type = sed.get('type')
+    key = sed.get('key')
+    value = sed.get('value')
+    comparator = sed.get('comparator')
+
+    if SearchUtils.is_metric(key_type, comparator):
+        entity = SqlLatestMetric
+        entity_key = SqlLatestMetric.key
+        entity_value = SqlLatestMetric.value
+        value = float(value)
+    elif SearchUtils.is_param(key_type, comparator):
+        entity = SqlParam
+        entity_key = SqlParam.key
+        entity_value = SqlParam.value
+    elif SearchUtils.is_tag(key_type, comparator):
+        entity = SqlTag
+        entity_key = SqlTag.key
+        entity_value = SqlTag.value
+    elif SearchUtils.is_attribute(key_type, comparator):
+        if comparator == '>':
+            return session.query(SqlRun).filter(getattr(SqlRun, key) > value).subquery()
+        elif comparator == '>=':
+            return session.query(SqlRun).filter(getattr(SqlRun, key) >= value).subquery()
+        elif comparator == '=':
+            return session.query(SqlRun).filter(getattr(SqlRun, key) == value).subquery()
+        elif comparator == '!=':
+            return session.query(SqlRun).filter(getattr(SqlRun, key) != value).subquery()
+        elif comparator == '<=':
+            return session.query(SqlRun).filter(getattr(SqlRun, key) <= value).subquery()
+        elif comparator == '<':
+            return session.query(SqlRun).filter(getattr(SqlRun, key) < value).subquery()
+        else:
+            return None
+    else:
+        raise MlflowException("Invalid search expression type '%s'" % key_type,
+                              error_code=INVALID_PARAMETER_VALUE)
+    if comparator == '>':
+        return session.query(entity).filter(entity_key == key, entity_value > value).subquery()
+    elif comparator == '>=':
+        return session.query(entity).filter(entity_key == key, entity_value >= value).subquery()
+    elif comparator == '=':
+        return session.query(entity).filter(entity_key == key, entity_value == value).subquery()
+    elif comparator == '!=':
+        return session.query(entity).filter(entity_key == key, entity_value != value).subquery()
+    elif comparator == '<=':
+        return session.query(entity).filter(entity_key == key, entity_value <= value).subquery()
+    elif comparator == '<':
+        return session.query(entity).filter(entity_key == key, entity_value < value).subquery()
+    else:
+        return None
+
+
+def get_sqlalchemy_filter_clauses(filter_string, session):
+    """Adds filters to a sqlAlchemy Query based on a search filter string."""
+    if not filter_string:
+        return []
+
+    parsed = SearchUtils.parse_search_filter(filter_string)
+    return map(lambda stmt: _to_sqlalchemy_filtering_statement(stmt, session), parsed)
