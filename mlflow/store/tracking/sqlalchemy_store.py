@@ -643,32 +643,23 @@ class SqlAlchemyStore(AbstractStore):
 
 def _get_attributes_filtering_clauses(parsed):
     clauses = []
-    for sed in parsed:
-        key_type = sed.get('type')
-        key = sed.get('key')
-        value = sed.get('value')
-        comparator = sed.get('comparator')
+    for sql_statement in parsed:
+        key_type = sql_statement.get('type')
+        key_name = sql_statement.get('key')
+        value = sql_statement.get('value')
+        comparator = sql_statement.get('comparator')
         if SearchUtils.is_attribute(key_type, comparator):
-            if comparator == '>':
-                clauses.append(getattr(SqlRun, key) > value)
-            elif comparator == '>=':
-                clauses.append(getattr(SqlRun, key) >= value)
-            elif comparator == '=':
-                clauses.append(getattr(SqlRun, key) == value)
-            elif comparator == '!=':
-                clauses.append(getattr(SqlRun, key) != value)
-            elif comparator == '<=':
-                clauses.append(getattr(SqlRun, key) <= value)
-            elif comparator == '<':
-                clauses.append(getattr(SqlRun, key) < value)
+            if comparator in SearchUtils.filter_ops.keys():
+                op = SearchUtils.filter_ops.get(comparator)
+                clauses.append(op(getattr(SqlRun, key_name), value))
     return clauses
 
 
-def _to_sqlalchemy_filtering_statement(sed, session):
-    key_type = sed.get('type')
-    key = sed.get('key')
-    value = sed.get('value')
-    comparator = sed.get('comparator')
+def _to_sqlalchemy_filtering_statement(sql_statement, session):
+    key_type = sql_statement.get('type')
+    key_name = sql_statement.get('key')
+    value = sql_statement.get('value')
+    comparator = sql_statement.get('comparator')
 
     if SearchUtils.is_metric(key_type, comparator):
         entity = SqlLatestMetric
@@ -688,18 +679,9 @@ def _to_sqlalchemy_filtering_statement(sed, session):
     else:
         raise MlflowException("Invalid search expression type '%s'" % key_type,
                               error_code=INVALID_PARAMETER_VALUE)
-    if comparator == '>':
-        return session.query(entity).filter(entity_key == key, entity_value > value).subquery()
-    elif comparator == '>=':
-        return session.query(entity).filter(entity_key == key, entity_value >= value).subquery()
-    elif comparator == '=':
-        return session.query(entity).filter(entity_key == key, entity_value == value).subquery()
-    elif comparator == '!=':
-        return session.query(entity).filter(entity_key == key, entity_value != value).subquery()
-    elif comparator == '<=':
-        return session.query(entity).filter(entity_key == key, entity_value <= value).subquery()
-    elif comparator == '<':
-        return session.query(entity).filter(entity_key == key, entity_value < value).subquery()
+    if comparator in SearchUtils.filter_ops.keys():
+        op = SearchUtils.filter_ops.get(comparator)
+        return session.query(entity).filter(entity_key == key_name, op(entity_value, value)).subquery()
     else:
         return None
 
@@ -708,8 +690,8 @@ def _get_sqlalchemy_filter_clauses(parsed, session):
     """creates SqlAlchemy subqueries
     that will be inner-joined to SQLRun to act as multi-clause filters."""
     filters = []
-    for stmt in parsed:
-        filter_query = _to_sqlalchemy_filtering_statement(stmt, session)
+    for sql_statement in parsed:
+        filter_query = _to_sqlalchemy_filtering_statement(sql_statement, session)
         if filter_query is not None:
             filters.append(filter_query)
     return filters
