@@ -43,7 +43,7 @@ class SearchUtils(object):
         '=': operator.eq,
         '!=': operator.ne,
         '<=': operator.le,
-        '<': operator.lt
+        '<': operator.lt,
     }
 
     @classmethod

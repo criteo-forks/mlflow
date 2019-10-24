@@ -649,8 +649,8 @@ def _get_attributes_filtering_clauses(parsed):
         value = sql_statement.get('value')
         comparator = sql_statement.get('comparator')
         if SearchUtils.is_attribute(key_type, comparator):
-            if comparator in SearchUtils.filter_ops.keys():
-                op = SearchUtils.filter_ops.get(comparator)
+            op = SearchUtils.filter_ops.get(comparator)
+            if op:
                 clauses.append(op(getattr(SqlRun, key_name), value))
     return clauses
 
@@ -679,8 +679,8 @@ def _to_sqlalchemy_filtering_statement(sql_statement, session):
     else:
         raise MlflowException("Invalid search expression type '%s'" % key_type,
                               error_code=INVALID_PARAMETER_VALUE)
-    if comparator in SearchUtils.filter_ops.keys():
-        op = SearchUtils.filter_ops.get(comparator)
+    op = SearchUtils.filter_ops.get(comparator)
+    if op:
         return session.query(entity).filter(entity_key == key_name, op(entity_value, value)).subquery()
     else:
         return None
