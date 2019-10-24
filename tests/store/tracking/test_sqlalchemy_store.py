@@ -1051,10 +1051,6 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
             self.assertIn("Invalid attribute key", e.exception.message)
 
     def test_search_full(self):
-        import logging
-        logging.basicConfig()
-        logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
-
         experiment_id = self._experiment_factory('search_params')
         r1 = self._run_factory(self._get_run_configs(experiment_id)).info.run_id
         r2 = self._run_factory(self._get_run_configs(experiment_id)).info.run_id
@@ -1415,12 +1411,7 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         assert set([run.info.run_id for run in run_results]).issubset(set(run_ids))
 
     def test_search_runs_correctly_handles_filtering(self):
-        import logging
         experiment_id, run_ids = self._generate_large_data(1000)
-
-        logging.basicConfig()
-        logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
-
         run_results = self.store.search_runs([experiment_id],
                                              "metrics.mkey_0 < 20 and metrics.mkey_0 > 10 ",
                                              ViewType.ALL, max_results=1000)

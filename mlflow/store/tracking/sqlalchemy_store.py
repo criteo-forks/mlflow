@@ -595,14 +595,14 @@ class SqlAlchemyStore(AbstractStore):
             for s in _get_sqlalchemy_filter_clauses(parsed, session):
                 query = query.join(s)
 
-            filtered = query.distinct() \
+            queried_runs = query.distinct() \
                 .options(*self._get_eager_run_query_options()) \
                 .filter(
                     SqlRun.experiment_id.in_(experiment_ids),
                     SqlRun.lifecycle_stage.in_(stages),
-                    *_get_attibutes_filtering_clauses(parsed)) \
+                    *_get_attributes_filtering_clauses(parsed)) \
                 .all()
-            runs = [run.to_mlflow_entity() for run in filtered]
+            runs = [run.to_mlflow_entity() for run in queried_runs]
 
         sorted_runs = SearchUtils.sort(runs, order_by)
         runs, next_page_token = SearchUtils.paginate(sorted_runs, page_token, max_results)
@@ -641,7 +641,7 @@ class SqlAlchemyStore(AbstractStore):
             run.artifact_uri = new_artifacts_location
 
 
-def _get_attibutes_filtering_clauses(parsed):
+def _get_attributes_filtering_clauses(parsed):
     clauses = []
     for sed in parsed:
         key_type = sed.get('type')
@@ -705,7 +705,8 @@ def _to_sqlalchemy_filtering_statement(sed, session):
 
 
 def _get_sqlalchemy_filter_clauses(parsed, session):
-    """creates SqlAlchemy subqueries that will be inner-joined to SQLRun to act as multi-clause filters."""
+    """creates SqlAlchemy subqueries
+    that will be inner-joined to SQLRun to act as multi-clause filters."""
     filters = []
     for stmt in parsed:
         filter_query = _to_sqlalchemy_filtering_statement(stmt, session)
