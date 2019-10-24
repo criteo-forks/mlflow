@@ -681,7 +681,12 @@ def _to_sqlalchemy_filtering_statement(sql_statement, session):
                               error_code=INVALID_PARAMETER_VALUE)
     op = SearchUtils.filter_ops.get(comparator)
     if op:
-        return session.query(entity).filter(entity_key == key_name, op(entity_value, value)).subquery()
+        return (
+            session
+            .query(entity)
+            .filter(entity_key == key_name, op(entity_value, value))
+            .subquery()
+        )
     else:
         return None
 

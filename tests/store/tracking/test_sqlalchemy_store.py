@@ -1411,7 +1411,7 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         assert set([run.info.run_id for run in run_results]).issubset(set(run_ids))
 
     def test_search_runs_correctly_handles_filtering(self):
-        experiment_id, run_ids = self._generate_large_data(1000)
+        experiment_id, _ = self._generate_large_data(1000)
         run_results = self.store.search_runs([experiment_id],
                                              "metrics.mkey_0 < 20 and metrics.mkey_0 > 10 ",
                                              ViewType.ALL, max_results=1000)
