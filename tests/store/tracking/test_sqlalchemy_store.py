@@ -1353,7 +1353,7 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         metrics_list = []
         tags_list = []
         params_list = []
-        last_metrics_list = []
+        latest_metrics_list = []
         for run_id in run_ids:
             for i in range(100):
                 metric = {
@@ -1367,17 +1367,17 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
                 metrics_list.append(metric)
                 tag = {
                     'key': "tkey_%s" % i,
-                    'value': "tval_%s" % i,
+                    'value': "tval_%s" % (current_run % 10),
                     'run_uuid': run_id,
                 }
                 tags_list.append(tag)
                 param = {
                     'key': "pkey_%s" % i,
-                    'value': "pval_%s" % i,
+                    'value': "pval_%s" % ((current_run + 1) % 11),
                     'run_uuid': run_id,
                 }
                 params_list.append(param)
-            last_metrics_list.append(
+            latest_metrics_list.append(
                 {
                     'key': 'mkey_0',
                     'value': current_run,
@@ -1394,7 +1394,7 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         params.to_sql('params', self.store.engine, if_exists='append', index=False)
         tags = pd.DataFrame(tags_list)
         tags.to_sql('tags', self.store.engine, if_exists='append', index=False)
-        pd.DataFrame(last_metrics_list).to_sql(
+        pd.DataFrame(latest_metrics_list).to_sql(
             'latest_metrics', self.store.engine, if_exists='append', index=False)
         return experiment_id, run_ids
 
@@ -1410,12 +1410,26 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase):
         assert len(run_results) == 100
         assert set([run.info.run_id for run in run_results]).issubset(set(run_ids))
 
-    def test_search_runs_correctly_handles_filtering(self):
+    def test_search_runs_correctly_filters_large_data(self):
         experiment_id, _ = self._generate_large_data(1000)
+
         run_results = self.store.search_runs([experiment_id],
-                                             "metrics.mkey_0 < 20 and metrics.mkey_0 > 10 ",
+                                             "metrics.mkey_0 < 26 and metrics.mkey_0 > 5 ",
                                              ViewType.ALL, max_results=1000)
-        assert len(run_results) == 9
+        assert len(run_results) == 20
+
+        run_results = self.store.search_runs([experiment_id],
+                                             "metrics.mkey_0 < 26 and metrics.mkey_0 > 5 "
+                                             "and tags.tkey_0 = 'tval_0' ",
+                                             ViewType.ALL, max_results=1000)
+        assert len(run_results) == 2  # 20 runs between 9 and 26, 2 of which have a 0 tkey_0 value
+
+        run_results = self.store.search_runs([experiment_id],
+                                             "metrics.mkey_0 < 26 and metrics.mkey_0 > 5 "
+                                             "and tags.tkey_0 = 'tval_0' "
+                                             "and params.pkey_0 = 'pval_0'",
+                                             ViewType.ALL, max_results=1000)
+        assert len(run_results) == 1  # 2 runs on previous request, 1 of which has a 0 pkey_0 value
 
 
 class TestSqlAlchemyStoreSqliteMigratedDB(TestSqlAlchemyStoreSqlite):
