@@ -5,7 +5,10 @@ import sys
 from flask import Flask, send_from_directory
 
 from mlflow.server import handlers
-from mlflow.server.handlers import get_artifact_handler, STATIC_PREFIX_ENV_VAR, _add_static_prefix
+from mlflow.server.handlers import (
+    get_artifact_handler, get_versions_handler,
+    STATIC_PREFIX_ENV_VAR, _add_static_prefix,
+)
 from mlflow.utils.process import exec_cmd
 
 # NB: These are intenrnal environment variables used for communication between
@@ -21,6 +24,12 @@ STATIC_DIR = os.path.join(app.root_path, REL_STATIC_DIR)
 
 for http_path, handler, methods in handlers.get_endpoints():
     app.add_url_rule(http_path, handler.__name__, handler, methods=methods)
+
+
+# Serve the "versions" route.
+@app.route(_add_static_prefix('/versions'))
+def serve_versions():
+    return get_versions_handler()
 
 
 # Serve the "get-artifact" route.

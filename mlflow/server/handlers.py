@@ -1,6 +1,7 @@
 # Define all the service endpoint handlers here.
 import json
 import os
+import pkg_resources
 import re
 import six
 
@@ -28,6 +29,7 @@ from mlflow.tracking._model_registry.registry import ModelRegistryStoreRegistry
 from mlflow.tracking._tracking_service.registry import TrackingStoreRegistry
 from mlflow.utils.proto_json_utils import message_to_json, parse_dict
 from mlflow.utils.validation import _validate_batch_log_api_req
+from mlflow.version import VERSION
 
 _tracking_store = None
 _model_registry_store = None
@@ -161,6 +163,18 @@ def get_artifact_handler():
         return send_file(filename, mimetype='text/plain', as_attachment=True)
     else:
         return send_file(filename, as_attachment=True)
+
+
+@catch_mlflow_exception
+def get_versions_handler():
+    response_message = {
+        'mlflow': pkg_resources.get_distribution("mlflow").version,
+        'mlflow-criteo': os.getenv('VERSION', 'UNKNOWN'),
+    }
+
+    response = Response(mimetype='application/json')
+    response.set_data(json.dumps(response_message))
+    return response
 
 
 def _not_implemented():
