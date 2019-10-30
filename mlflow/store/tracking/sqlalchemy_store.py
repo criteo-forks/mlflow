@@ -652,9 +652,10 @@ def _get_attributes_filtering_clauses(parsed):
             # validity of the comparator is checked in SearchUtils.parse_search_filter()
             op = SearchUtils.filter_ops.get(comparator)
             if op:
-                # key_name is guaranteed to be a valid searchable attribute of SQLRun
+                # key_name is guaranteed to be a valid searchable attribute of entities.RunInfo
                 # by the call to parse_search_filter
-                clauses.append(op(getattr(SqlRun, key_name), value))
+                attribute_name = SqlRun.get_attribute_name(key_name)
+                clauses.append(op(getattr(SqlRun, attribute_name), value))
     return clauses
 
 
