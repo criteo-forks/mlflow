@@ -4,6 +4,9 @@ import uuid
 import math
 import posixpath
 import sqlalchemy
+import sqlalchemy.sql.expression as sql
+from itertools import groupby
+from sqlalchemy.orm import attributes
 
 from mlflow.entities.lifecycle_stage import LifecycleStage
 from mlflow.store.tracking import SEARCH_MAX_RESULTS_THRESHOLD
@@ -25,7 +28,6 @@ from mlflow.utils.string_utils import is_string_type
 from mlflow.utils.validation import _validate_batch_log_limits, _validate_batch_log_data, \
     _validate_run_id, _validate_metric, _validate_experiment_tag, _validate_tag
 
-
 _logger = logging.getLogger(__name__)
 
 # For each database table, fetch its columns and define an appropriate attribute for each column
@@ -35,6 +37,52 @@ _logger = logging.getLogger(__name__)
 # https://docs.sqlalchemy.org/en/latest/orm/mapping_api.html#sqlalchemy.orm.configure_mappers
 # and https://docs.sqlalchemy.org/en/latest/orm/mapping_api.html#sqlalchemy.orm.mapper.Mapper
 sqlalchemy.orm.configure_mappers()
+
+
+# similar to https://docs.sqlalchemy.org/en/13/orm/loading_relationships.html#subquery-eager-loading
+# but with (optional) filtering
+def disjoint_load(query, parents, attr, whitelist=None):
+    # retrieves the relation mapping with the other table
+    target = attr.prop.mapper
+    # from the relation
+    # this retrieves the local cols : the ones from parent/query
+    # and remote cols : the ones from attr
+    local_cols, remote_cols = zip(*attr.prop.local_remote_pairs)
+
+    # from_self creates a super query of query, the argument "target" means we only want to retrieve
+    # this column ; see https://docs.sqlalchemy.org/en/13/orm/query.html#sqlalchemy.orm.query.Query.from_self
+    # we join with attr to retrieve the other table (this is the part that makes it similar to
+    # subquery load)
+    child_q = query.from_self(target).join(attr)
+    # keep only the lines of attr that we want
+    if whitelist is not None:
+        child_q = child_q.filter(whitelist)
+    # order remote cols (the cols from attr)
+    child_q = child_q.order_by(*remote_cols)
+    # also order by the relation order by if there were some
+    if attr.prop.order_by:
+        child_q = child_q.order_by(*attr.prop.order_by)
+
+    # build a dict of
+    # key : remote cols (from attr) represented values (eg run_uuid values)
+    # value : list of actual values of the cols
+    collections = dict((k, list(v)) for k, v in groupby(
+        child_q,
+        lambda x: tuple([getattr(x, c.key) for c in remote_cols])
+    ))
+    # for each record in parents
+    for p in parents:
+        # set that parent attr.key
+        # to the corresponding values in the remote cols (the ones from attr)
+        # for the local cols (the ones in the parent)
+        attributes.set_committed_value(
+            p,
+            attr.key,
+            collections.get(
+                tuple([getattr(p, c.key) for c in local_cols]),
+                ())
+        )
+    return parents
 
 
 class SqlAlchemyStore(AbstractStore):
@@ -246,8 +294,8 @@ class SqlAlchemyStore(AbstractStore):
             .query(SqlExperiment) \
             .options(*query_options) \
             .filter(
-                SqlExperiment.experiment_id == experiment_id,
-                SqlExperiment.lifecycle_stage.in_(stages)) \
+            SqlExperiment.experiment_id == experiment_id,
+            SqlExperiment.lifecycle_stage.in_(stages)) \
             .one_or_none()
 
         if experiment is None:
@@ -285,8 +333,8 @@ class SqlAlchemyStore(AbstractStore):
                 .query(SqlExperiment) \
                 .options(*self._get_eager_experiment_query_options()) \
                 .filter(
-                    SqlExperiment.name == experiment_name,
-                    SqlExperiment.lifecycle_stage.in_(stages)) \
+                SqlExperiment.name == experiment_name,
+                SqlExperiment.lifecycle_stage.in_(stages)) \
                 .one_or_none()
             return experiment.to_mlflow_entity() if experiment is not None else None
 
@@ -575,8 +623,16 @@ class SqlAlchemyStore(AbstractStore):
             session.delete(filtered_tags[0])
 
     def _search_runs(self, experiment_ids, filter_string, run_view_type, max_results, order_by,
-                     page_token):
-        # TODO: push search query into backend database layer
+                     page_token, metrics_whitelist, params_whitelist, tags_whitelist):
+
+        def compute_next_token(current_size):
+            next_token = None
+            if max_results == current_size:
+                final_offset = offset + max_results
+                next_token = SearchUtils.create_page_token(final_offset)
+
+            return next_token
+
         if max_results > SEARCH_MAX_RESULTS_THRESHOLD:
             raise MlflowException("Invalid value for request parameter max_results. It must be at "
                                   "most {}, but got value {}".format(SEARCH_MAX_RESULTS_THRESHOLD,
@@ -590,23 +646,36 @@ class SqlAlchemyStore(AbstractStore):
             # tags. These run attributes are referenced during the invocation of
             # ``run.to_mlflow_entity()``, so eager loading helps avoid additional database queries
             # that are otherwise executed at attribute access time under a lazy loading model.
+            parsed_filters = SearchUtils.parse_search_filter(filter_string)
+            parsed_orderby, sorting_joins = get_orderby_clauses(order_by, session)
+
             query = session.query(SqlRun)
+            for j in _get_sqlalchemy_filter_clauses(parsed_filters, session) + sorting_joins:
+                query = query.join(j)
 
-            parsed = SearchUtils.parse_search_filter(filter_string)
-            for s in _get_sqlalchemy_filter_clauses(parsed, session):
-                query = query.join(s)
+            offset = SearchUtils.parse_start_offset_from_page_token(page_token)
+            queried_runs = query \
+                .filter(SqlRun.experiment_id.in_(experiment_ids),
+                                               SqlRun.lifecycle_stage.in_(stages),
+                                               *_get_attributes_filtering_clauses(parsed_filters)) \
+                .order_by(*parsed_orderby) \
+                .offset(offset).limit(max_results)
 
-            queried_runs = query.distinct() \
-                .options(*self._get_eager_run_query_options()) \
-                .filter(
-                    SqlRun.experiment_id.in_(experiment_ids),
-                    SqlRun.lifecycle_stage.in_(stages),
-                    *_get_attributes_filtering_clauses(parsed)) \
-                .all()
-            runs = [run.to_mlflow_entity() for run in queried_runs]
+            all_runs = queried_runs.all()
 
-        sorted_runs = SearchUtils.sort(runs, order_by)
-        runs, next_page_token = SearchUtils.paginate(sorted_runs, page_token, max_results)
+            # equivalent to subquery load strategy but includes filter feature
+            # see https://groups.google.com/forum/m/#!msg/sqlalchemy/zr99U2onipY/6lAB0fy3sGsJ for explanation
+            all_runs = disjoint_load(queried_runs, all_runs, SqlRun.tags,
+                                     SqlTag.key.in_(tags_whitelist) if tags_whitelist is not None else None)
+            all_runs = disjoint_load(queried_runs, all_runs, SqlRun.latest_metrics,
+                                     SqlLatestMetric.key.in_(metrics_whitelist) if metrics_whitelist is not None
+                                     else None)
+            all_runs = disjoint_load(queried_runs, all_runs, SqlRun.params,
+                                     SqlParam.key.in_(params_whitelist) if params_whitelist is not None else None)
+
+            runs = [run.to_mlflow_entity() for run in all_runs]
+            next_page_token = compute_next_token(len(runs))
+
         return runs, next_page_token
 
     def log_batch(self, run_id, metrics, params, tags):
@@ -688,3 +757,60 @@ def _get_sqlalchemy_filter_clauses(parsed, session):
         if filter_query is not None:
             filters.append(filter_query)
     return filters
+
+
+def get_orderby_clauses(order_by_list, session):
+    """Sorts a set of runs based on their natural ordering and an overriding set of order_bys.
+    Runs are naturally ordered first by start time descending, then by run id for tie-breaking.
+    """
+
+    clauses = []
+    ordering_joins = []
+
+    # contrary to filters, it is not easily feasible to separately handle sorting
+    # on attributes and on joined tables as we must keep all clauses in the same order
+    if order_by_list:
+        for order_by_clause in order_by_list:
+            (key_type, key, ascending) = SearchUtils.parse_order_by(order_by_clause)
+            subquery = None
+            if SearchUtils.is_attribute(key_type, '='):
+                order_value = getattr(SqlRun, SqlRun.get_attribute_name(key))
+            else:
+                if SearchUtils.is_metric(key_type, '='):  # any valid comparator
+                    entity = SqlLatestMetric
+                elif SearchUtils.is_tag(key_type, '='):
+                    entity = SqlTag
+                elif SearchUtils.is_param(key_type, '='):
+                    entity = SqlParam
+                else:
+                    raise MlflowException("Invalid identifier type '%s'" % key_type,
+                                          error_code=INVALID_PARAMETER_VALUE)
+
+                # build a subquery first because we will join it in the main request so that the
+                # metric we want to sort on is available when we apply the sorting clause
+                subquery = session \
+                    .query(entity) \
+                    .filter(entity.key == key) \
+                    .subquery()
+                ordering_joins.append(subquery)
+                order_value = subquery.c.value
+
+            # sqlite does not support NULLS LAST expression, so we sort first by
+            # presence of the field (and is_nan for metrics), then by actual value
+            if SearchUtils.is_metric(key_type, '='):
+                clauses.append(sql.case([
+                    (subquery.c.is_nan.is_(True), 1),
+                    (order_value.is_(None), 1)
+                ],
+                    else_=0))
+            else:  # other entities do not have an 'is_nan' field
+                clauses.append(sql.case([(order_value.is_(None), 1)], else_=0))
+
+            if ascending:
+                clauses.append(order_value)
+            else:
+                clauses.append(order_value.desc())
+
+    clauses.append(SqlRun.start_time.desc())
+    clauses.append(SqlRun.run_uuid)
+    return clauses, ordering_joins
