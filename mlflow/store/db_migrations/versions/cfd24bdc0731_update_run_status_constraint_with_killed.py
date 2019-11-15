@@ -1,6 +1,6 @@
 """Update run status constraint with killed
 
-Revision ID: 2b4d017a5e9b
+Revision ID: cfd24bdc0731
 Revises: 89d4b8295536
 Create Date: 2019-10-11 15:55:10.853449
 
@@ -10,8 +10,8 @@ from mlflow.store.tracking.dbmodels.models import SqlRun
 from mlflow.entities import RunStatus
 
 # revision identifiers, used by Alembic.
-revision = '2b4d017a5e9b'
-down_revision = '89d4b8295536'
+revision = 'cfd24bdc0731'
+down_revision = '2b4d017a5e9b'
 branch_labels = None
 depends_on = None
 
