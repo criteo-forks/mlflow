@@ -204,7 +204,30 @@ def _run(uri, experiment_id, entry_point="main", version=None, parameters=None,
         )
         return submitted_run
 
-    supported_backends = ["local", "databricks", "kubernetes"]
+    # CRITEO
+    elif backend == "yarn":
+        from mlflow.projects import yarn
+
+        yarn._validate_yarn_env(project)
+
+        tracking.MlflowClient().set_tag(active_run.info.run_id, MLFLOW_PROJECT_BACKEND, "yarn")
+
+        submitted_run = yarn.run_yarn_job(
+            remote_run=active_run, entry_point_obj=entry_point_obj,
+            final_params=final_params, extra_params=extra_params,
+            experiment_id=experiment_id, pex_env=project.pex_env,
+            run_env=_get_run_env_vars(active_run.info.run_id, experiment_id),
+            backend_config=backend_config
+        )
+
+        tracking.MlflowClient().set_tag(active_run.info.run_id,
+                                        yarn.YARN_APPLICATION_ID,
+                                        submitted_run._skein_app_id)
+
+        return submitted_run
+
+    supported_backends = ["local", "databricks", "kubernetes", "yarn"]
+    # CRITEO END
     raise ExecutionException("Got unsupported execution mode %s. Supported "
                              "values: %s" % (backend, supported_backends))
 
