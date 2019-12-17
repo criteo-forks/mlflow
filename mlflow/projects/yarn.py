@@ -2,10 +2,15 @@ import time
 import logging
 import skein
 import os
+import tempfile
+import textwrap
+
+from six.moves import shlex_quote
 
 from mlflow.exceptions import ExecutionException
 from mlflow.projects.submitted_run import SubmittedRun
 from mlflow.entities import RunStatus
+from mlflow.utils import file_utils
 
 _logger = logging.getLogger(__name__)
 
@@ -33,38 +38,21 @@ yarn_cfg_defaults = {
 }
 
 
-def run_yarn_job(remote_run, entry_point_obj, final_params, extra_params,
-                 experiment_id, pex_env, run_env, backend_config=None):
+def run_yarn_job(remote_run, entry_point, work_dir, parameters, experiment_id, cluster_spec):
+    run_id = remote_run.info.run_id
+    env_params = _get_key_from_params(parameters, "env")
+    additional_files = _get_key_from_params(parameters, "additional_files")
 
-    env_params = _get_key_from_params(extra_params, "env", remove_key=True)
-    additional_files = _get_key_from_params(extra_params, "additional_files", remove_key=True)
-    additional_files.append(pex_env)
-
-    params = final_params.copy()
-    params.update(extra_params)
-    command = entry_point_obj.compute_command(params, storage_dir=None)
-
-    command_parts = command.split()
-
-    kind_of_script = command_parts.pop(0)
-    if 'python' != kind_of_script:
-        raise ExecutionException("Running on YARN backend supports only python jobs. "
-                                 "You are using '%s'" % (kind_of_script))
-
-    module_name = command_parts.pop(0)
-    args = " ".join(command_parts)
-
-    yarn_config = _parse_yarn_config(backend_config, extra_params=extra_params)
+    yarn_config = _parse_yarn_config(cluster_spec, extra_params=parameters)
 
     env = _merge_env_lists(env_params, yarn_config[YARN_ENV])
-    env.update(run_env)
+    # env.update(run_env)
     additional_files += yarn_config[YARN_ADDITIONAL_FILES]
+    additional_files.append(_zip_project(work_dir))
 
     with skein.Client() as skein_client:
         app_id = _submit(
             skein_client=skein_client,
-            module_name=module_name,
-            args=args,
             name="MLflow run for experiment {}".format(experiment_id),
             num_cores=yarn_config[YARN_NUM_CORES],
             memory=yarn_config[YARN_MEMORY],
@@ -73,22 +61,23 @@ def run_yarn_job(remote_run, entry_point_obj, final_params, extra_params,
             hadoop_conf_dir=yarn_config[YARN_HADOOP_CONF_DIR],
             env_vars=env,
             additional_files=additional_files,
-            pex_env=pex_env
+            entry_point=entry_point,
+            work_dir=work_dir,
+            run_id=run_id,
+            parameters=parameters
         )
 
         _logger.info("YARN backend launched app_id : %s", app_id)
         return YarnSubmittedRun(skein_app_id=app_id, mlflow_run_id=remote_run.info.run_id)
 
-    raise ExecutionException("Not able to launch your job to YARN.")
 
-
-def _submit(skein_client, module_name, args=None, name="yarn_launcher",
-            num_cores=1, memory="1 GiB", pex_env=None,
+def _submit(skein_client, entry_point, work_dir, run_id, parameters, name="yarn_launcher",
+            num_cores=1, memory="1 GiB",
             hadoop_file_systems=None, hadoop_conf_dir="", queue=None, env_vars=None,
             additional_files=None, node_label=None, num_containers=1,
             user=None):
     service = _generate_skein_service(memory, num_cores, num_containers, env_vars, additional_files,
-                                      hadoop_conf_dir, pex_env, module_name, args)
+                                      hadoop_conf_dir, entry_point, work_dir, run_id, parameters)
 
     spec = skein.ApplicationSpec(
         name=name,
@@ -109,54 +98,67 @@ def _submit(skein_client, module_name, args=None, name="yarn_launcher",
 
     if node_label:
         service.node_label = node_label
-
+    print(spec.to_dict())
     return skein_client.submit(spec)
 
 
 def _generate_skein_service(memory, num_cores, num_containers, env_vars, additional_files,
-                            hadoop_conf_dir, pex_env, module_name, args):
+                            hadoop_conf_dir, entry_point, project_dir, run_id, parameters):
     env = dict(env_vars) if env_vars else dict()
     env.update(
         {
             'SKEIN_CONFIG': './.skein',
-            'PEX_ROOT': "./.pex",
             "PYTHONPATH": ".",
             "GIT_PYTHON_REFRESH": "quiet"
         }
     )
-    launch_options = "-m" if not module_name.endswith(".py") else ""
-    launch_args = args if args else ""
-
     dict_files_to_upload = {os.path.basename(path): os.path.abspath(path)
-                            if not _is_hdfs_path(path) else path for path in additional_files}
-    python_bin = "./%s" % os.path.basename(pex_env) if pex_env.endswith(
-        '.pex') else "./%s/bin/python" % os.path.basename(pex_env)
+                            for path in additional_files}
 
+    mlflow_run_arr = list(map(shlex_quote, ["mlflow", "run", os.path.relpath(project_dir),
+                                            "--entry-point", entry_point]))
+    if run_id:
+        mlflow_run_arr.extend(["--run-id", run_id])
+    if parameters:
+        for key, value in parameters.items():
+            mlflow_run_arr.extend(["-P", "%s=%s" % (key, value)])
+
+    print(dict_files_to_upload)
+
+    mlflow_run_cmd = " ".join(mlflow_run_arr)
+    script = textwrap.dedent("""
+                 set -x
+                 env
+                 export HADOOP_CONF_DIR=%s
+                 %s
+             """ % (hadoop_conf_dir, mlflow_run_cmd))
+    print(script)
     return skein.Service(
         resources=skein.model.Resources(memory, num_cores),
         instances=num_containers,
         files=dict_files_to_upload,
         env=env,
-        script="""
-                    set -x
-                    env
-                    export HADOOP_CONF_DIR=%s
-                    %s %s %s %s
-                """ % (hadoop_conf_dir, python_bin, launch_options, module_name, launch_args)
+        script=script
     )
 
 
-def _is_hdfs_path(path):
-    return path.startswith('viewfs://') or path.startswith('hdfs://')
+def _zip_project(project_dir):
+    """
+    Zip a project directory into an archive in a temp dir .
+
+    :param project_dir: Path to a directory containing an MLflow project to upload to DBFS (e.g.
+                        a directory containing an MLproject file).
+    """
+    temp_tarfile_dir = tempfile.mkdtemp()
+    zip_filename = os.path.join(temp_tarfile_dir, "project.zip")
+    file_utils.make_zipfile(zip_filename, project_dir)
+    return zip_filename
 
 
 def _validate_yarn_env(project):
     if not project.name:
         raise ExecutionException("Project name in MLProject must be specified when "
                                  "using Yarn backend.")
-    if not project.pex_env:
-        raise ExecutionException("Project must specify pex environment in order to run "
-                                 "on Yarn backend.")
 
 
 def _merge_env_lists(env_params, env_yarn_cfg):

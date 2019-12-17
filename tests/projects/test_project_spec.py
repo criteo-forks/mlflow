@@ -82,7 +82,7 @@ def test_load_docker_project(tmpdir):
     docker_env:
         image: some-image
     conda_env: some-file.yaml
-    """), "cannot contain more than one environment"),
+    """), "cannot contain both a docker and conda env"),
     (textwrap.dedent("""
     docker_env:
         not-image-attribute: blah

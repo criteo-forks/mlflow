@@ -58,25 +58,10 @@ def load_project(directory):
                     """E.g.: '[["NEW_VAR", "new_value"], "VAR_TO_COPY_FROM_HOST"])""")
 
     # Validate config if conda_env parameter is present
-    conda_env = yaml_obj.get("conda_env")
-
-    # CRITEO
-    pex_env = yaml_obj.get("pex_env")
-    total_envs = sum(env is not None for env in [docker_env, conda_env, pex_env])
-    if total_envs > 1:
-        raise ExecutionException("Project cannot contain more than one environment, %s found"
-                                 % total_envs)
-
-    pex_env_path = ""
-    if pex_env and (pex_env.startswith('viewfs://') or pex_env.startswith('hdfs://')):
-        pex_env_path = pex_env
-    elif pex_env:
-        pex_env_path = os.path.join(directory, pex_env)
-        if not os.path.exists(pex_env_path):
-            raise ExecutionException("Project specified pex environment file %s, but no such "
-                                     "file was found." % pex_env_path)
-
-    # CRITEO END
+    conda_path = yaml_obj.get("conda_env")
+    if conda_path and docker_env:
+        raise ExecutionException("Project cannot contain both a docker and "
+                                 "conda environment.")
 
     # Parse entry points
     entry_points = {}
@@ -85,31 +70,30 @@ def load_project(directory):
         command = entry_point_yaml.get("command")
         entry_points[name] = EntryPoint(name, parameters, command)
 
-    if conda_env:
-        conda_env_path = os.path.join(directory, conda_env)
+    if conda_path:
+        conda_env_path = os.path.join(directory, conda_path)
         if not os.path.exists(conda_env_path):
             raise ExecutionException("Project specified conda environment file %s, but no such "
                                      "file was found." % conda_env_path)
         return Project(conda_env_path=conda_env_path, entry_points=entry_points,
-                       docker_env=docker_env, name=project_name, pex_env=pex_env_path)
+                       docker_env=docker_env, name=project_name,)
 
     default_conda_path = os.path.join(directory, DEFAULT_CONDA_FILE_NAME)
     if os.path.exists(default_conda_path):
         return Project(conda_env_path=default_conda_path, entry_points=entry_points,
-                       docker_env=docker_env, name=project_name, pex_env=pex_env_path)
+                       docker_env=docker_env, name=project_name)
 
     return Project(conda_env_path=None, entry_points=entry_points,
-                   docker_env=docker_env, name=project_name, pex_env=pex_env_path)
+                   docker_env=docker_env, name=project_name)
 
 
 class Project(object):
     """A project specification loaded from an MLproject file in the passed-in directory."""
-    def __init__(self, conda_env_path, entry_points, docker_env, name, pex_env):
+    def __init__(self, conda_env_path, entry_points, docker_env, name):
         self.conda_env_path = conda_env_path
         self._entry_points = entry_points
         self.docker_env = docker_env
         self.name = name
-        self.pex_env = pex_env
 
     def get_entry_point(self, entry_point):
         if entry_point in self._entry_points:
