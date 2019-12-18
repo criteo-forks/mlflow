@@ -1,3 +1,9 @@
-name: Greeter
+name: tutorial
 
-pex_env: greeting-env.pex
+entry_points:
+  main:
+    parameters:
+      first_name: {type: string, default: John}
+      last_name: {type: string, default: Doe}
+      pex: {type: path}
+    command: "./{pex} {first_name} {l1_ratio}"

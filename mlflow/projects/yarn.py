@@ -115,7 +115,8 @@ def _generate_skein_service(memory, num_cores, num_containers, env_vars, additio
     dict_files_to_upload = {os.path.basename(path): os.path.abspath(path)
                             for path in additional_files}
 
-    mlflow_run_arr = list(map(shlex_quote, ["mlflow", "run", os.path.relpath(project_dir),
+    mlflow_run_arr = list(map(shlex_quote, ["mlflow", "run", "--no-conda",
+                                            os.path.relpath(project_dir),
                                             "--entry-point", entry_point]))
     if run_id:
         mlflow_run_arr.extend(["--run-id", run_id])
