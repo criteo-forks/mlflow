@@ -31,6 +31,7 @@ class RunView extends Component {
     getMetricPagePath: PropTypes.func.isRequired,
     runDisplayName: PropTypes.string.isRequired,
     runName: PropTypes.string.isRequired,
+    artifactsAreLoading: PropTypes.bool.isRequired,
     handleSetRunTag: PropTypes.func.isRequired,
   };
 
@@ -54,6 +55,7 @@ class RunView extends Component {
     const sourceName = Utils.getSourceName(tags);
     const sourceVersion = Utils.getSourceVersion(tags);
     const entryPointName = Utils.getEntryPointName(tags);
+    const backend = Utils.getBackend(tags);
     if (Utils.getSourceType(tags) === "PROJECT") {
       runCommand = 'mlflow run ' + shellEscape(sourceName);
       if (sourceVersion && sourceVersion !== "latest") {
@@ -61,6 +63,9 @@ class RunView extends Component {
       }
       if (entryPointName && entryPointName !== "main") {
         runCommand += ' -e ' + shellEscape(entryPointName);
+      }
+      if (backend) {
+        runCommand += ' -b ' + shellEscape(backend);
       }
       Object.values(params).sort().forEach(p => {
         runCommand += ' -P ' + shellEscape(p.key + '=' + p.value);
@@ -214,7 +219,7 @@ class RunView extends Component {
             <EditableTagsTableView runUuid={runUuid} tags={tags} />
           </CollapsibleSection>
           <CollapsibleSection title='Artifacts'>
-            <ArtifactPage runUuid={runUuid} />
+            <ArtifactPage runUuid={runUuid} artifactsAreLoading={this.props.artifactsAreLoading}/>
           </CollapsibleSection>
         </div>
       </div>
@@ -232,7 +237,7 @@ class RunView extends Component {
 }
 
 const mapStateToProps = (state, ownProps) => {
-  const { runUuid, experimentId } = ownProps;
+  const { runUuid, experimentId, artifactsAreLoading } = ownProps;
   const run = getRunInfo(runUuid, state);
   const experiment = getExperiment(experimentId, state);
   const params = getParams(runUuid, state);
@@ -240,7 +245,8 @@ const mapStateToProps = (state, ownProps) => {
   const latestMetrics = getLatestMetrics(runUuid, state);
   const runDisplayName = Utils.getRunDisplayName(tags, runUuid);
   const runName = Utils.getRunName(tags, runUuid);
-  return { run, experiment, params, tags, latestMetrics, runDisplayName, runName};
+  return { run, experiment, params, tags, latestMetrics,
+    runDisplayName, runName, artifactsAreLoading};
 };
 
 export default connect(mapStateToProps)(RunView);
