@@ -5,7 +5,7 @@ import os
 import tempfile
 import textwrap
 
-from six.moves import shlex_quote
+import conda_pack
 
 from mlflow.exceptions import ExecutionException
 from mlflow.projects.submitted_run import SubmittedRun
@@ -38,46 +38,50 @@ yarn_cfg_defaults = {
 }
 
 
-def run_yarn_job(remote_run, entry_point, work_dir, parameters, experiment_id, cluster_spec):
-    run_id = remote_run.info.run_id
+def run_yarn_job(remote_run, work_dir, parameters, experiment_id, cluster_spec,
+                 conda_env_name, entry_point_command, run_env_vars):
     env_params = _get_key_from_params(parameters, "env")
     additional_files = _get_key_from_params(parameters, "additional_files")
 
     yarn_config = _parse_yarn_config(cluster_spec, extra_params=parameters)
 
     env = _merge_env_lists(env_params, yarn_config[YARN_ENV])
-    # env.update(run_env)
+    env.update(run_env_vars)
     additional_files += yarn_config[YARN_ADDITIONAL_FILES]
-    additional_files.append(_zip_project(work_dir))
+    zipped_project = _zip_project(work_dir)
+    additional_files.append(zipped_project)
+    packed_conda_env = _pack_conda_env(os.path.join(os.environ["MLFLOW_CONDA_HOME"], "envs", conda_env_name))
+    additional_files.append(packed_conda_env)
 
-    with skein.Client() as skein_client:
-        app_id = _submit(
-            skein_client=skein_client,
-            name="MLflow run for experiment {}".format(experiment_id),
-            num_cores=yarn_config[YARN_NUM_CORES],
-            memory=yarn_config[YARN_MEMORY],
-            queue=yarn_config[YARN_QUEUE],
-            hadoop_file_systems=yarn_config[YARN_HADOOP_FILESYSTEMS].split(','),
-            hadoop_conf_dir=yarn_config[YARN_HADOOP_CONF_DIR],
-            env_vars=env,
-            additional_files=additional_files,
-            entry_point=entry_point,
-            work_dir=work_dir,
-            run_id=run_id,
-            parameters=parameters
-        )
+    try:
+        with skein.Client() as skein_client:
+            app_id = _submit(
+                skein_client=skein_client,
+                name="MLflow run for experiment {}".format(experiment_id),
+                num_cores=yarn_config[YARN_NUM_CORES],
+                memory=yarn_config[YARN_MEMORY],
+                queue=yarn_config[YARN_QUEUE],
+                hadoop_file_systems=yarn_config[YARN_HADOOP_FILESYSTEMS].split(','),
+                hadoop_conf_dir=yarn_config[YARN_HADOOP_CONF_DIR],
+                env_vars=env,
+                additional_files=additional_files,
+                entry_point_command=entry_point_command
+            )
 
-        _logger.info("YARN backend launched app_id : %s", app_id)
-        return YarnSubmittedRun(skein_app_id=app_id, mlflow_run_id=remote_run.info.run_id)
+            _logger.info("YARN backend launched app_id : %s", app_id)
+            return YarnSubmittedRun(skein_app_id=app_id, mlflow_run_id=remote_run.info.run_id)
+    finally:
+        os.remove(zipped_project)
+        os.remove(packed_conda_env)
 
 
-def _submit(skein_client, entry_point, work_dir, run_id, parameters, name="yarn_launcher",
+def _submit(skein_client, entry_point_command, name="yarn_launcher",
             num_cores=1, memory="1 GiB",
             hadoop_file_systems=None, hadoop_conf_dir="", queue=None, env_vars=None,
             additional_files=None, node_label=None, num_containers=1,
             user=None):
     service = _generate_skein_service(memory, num_cores, num_containers, env_vars, additional_files,
-                                      hadoop_conf_dir, entry_point, work_dir, run_id, parameters)
+                                      hadoop_conf_dir, entry_point_command)
 
     spec = skein.ApplicationSpec(
         name=name,
@@ -98,42 +102,32 @@ def _submit(skein_client, entry_point, work_dir, run_id, parameters, name="yarn_
 
     if node_label:
         service.node_label = node_label
-    print(spec.to_dict())
+
     return skein_client.submit(spec)
 
 
 def _generate_skein_service(memory, num_cores, num_containers, env_vars, additional_files,
-                            hadoop_conf_dir, entry_point, project_dir, run_id, parameters):
+                            hadoop_conf_dir, entry_point_command):
     env = dict(env_vars) if env_vars else dict()
     env.update(
         {
             'SKEIN_CONFIG': './.skein',
-            "PYTHONPATH": ".",
             "GIT_PYTHON_REFRESH": "quiet"
         }
     )
     dict_files_to_upload = {os.path.basename(path): os.path.abspath(path)
                             for path in additional_files}
 
-    mlflow_run_arr = list(map(shlex_quote, ["mlflow", "run", "--no-conda",
-                                            os.path.relpath(project_dir),
-                                            "--entry-point", entry_point]))
-    if run_id:
-        mlflow_run_arr.extend(["--run-id", run_id])
-    if parameters:
-        for key, value in parameters.items():
-            mlflow_run_arr.extend(["-P", "%s=%s" % (key, value)])
-
-    print(dict_files_to_upload)
-
-    mlflow_run_cmd = " ".join(mlflow_run_arr)
     script = textwrap.dedent("""
                  set -x
                  env
                  export HADOOP_CONF_DIR=%s
+                 export PATH=$(pwd)/conda_env.zip/bin:$PATH
+                 export LD_LIBRARY_PATH=$(pwd)/conda_env.zip/lib
+                 cd project.zip
                  %s
-             """ % (hadoop_conf_dir, mlflow_run_cmd))
-    print(script)
+             """ % (hadoop_conf_dir, entry_point_command))
+
     return skein.Service(
         resources=skein.model.Resources(memory, num_cores),
         instances=num_containers,
@@ -154,6 +148,13 @@ def _zip_project(project_dir):
     zip_filename = os.path.join(temp_tarfile_dir, "project.zip")
     file_utils.make_zipfile(zip_filename, project_dir)
     return zip_filename
+
+
+def _pack_conda_env(conda_env_name):
+    temp_tarfile_dir = tempfile.mkdtemp()
+    conda_pack_filename = os.path.join(temp_tarfile_dir, "conda_env.zip")
+    conda_pack.pack(prefix=conda_env_name, output=conda_pack_filename)
+    return conda_pack_filename
 
 
 def _validate_yarn_env(project):
