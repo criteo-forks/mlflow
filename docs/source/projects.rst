@@ -87,16 +87,6 @@ Conda environment
   file in the root of the project directory or by including a ``conda_env`` entry in your
   ``MLproject`` file. For details, see the :ref:`project-directories` and :ref:`mlproject-specify-environment` sections.
 
-.. _project-pex-environments:
-
-Pex environment
-  Pex environments support - Used for YARN backend
-  When an MLflow Project specifies a pex environment, it is shipped on the cluster.
-
-  You can specify a Pex environment for your MLflow project by including a ``pex_env`` entry in your
-  ``MLproject`` file. It correspond to the path on the local filesystem or on hdfs where the pex can be found.
-  For details, see the :ref:`project-directories` and :ref:`mlproject-specify-environment` sections.
-
 .. _project-docker-container-environments:
 
 Docker container environment
@@ -175,8 +165,6 @@ file in YAML syntax, to the project's root directory. The following is an exampl
     # Can have a docker_env instead of a conda_env, e.g.
     # docker_env:
     #    image:  mlflow-docker-example
-    # Can have a pex_env instead of a conda_env, e.g.
-    # pex_env: mypex.pex
 
     entry_points:
       main:
@@ -214,19 +202,6 @@ Conda environment
 
   ``conda_env`` refers to an environment file located at 
   ``<MLFLOW_PROJECT_DIRECTORY>/files/config/conda_environment.yaml``, where 
-  ``<MLFLOW_PROJECT_DIRECTORY>`` is the path to the MLflow project's root directory.
-
-Pex environment
-  Include a top-level ``pex_env`` entry in the ``MLproject`` file.
-  The value of this entry must be a *relative* path to a pex file
-  within the MLflow project's directory, or a hdfs path. In the following example:
-
-  .. code-block:: yaml
-
-    conda_env: files/config/mypex.pex
-
-  ``pex_env`` refers to a pex file located at
-  ``<MLFLOW_PROJECT_DIRECTORY>/files/config/mypex.pex``, where
   ``<MLFLOW_PROJECT_DIRECTORY>`` is the path to the MLflow project's root directory.
 
 Docker container environment
@@ -610,20 +585,19 @@ Run an MLflow Project on Yarn (experimental)
 
 .. important:: As an experimental feature, the API is subject to change.
 
-You can run MLflow Projects with pex environments on Yarn.
-The following sections provide an overview of the feature, including a simple
-Project execution guide with examples.
+You can run MLflow Projects on Yarn.
+You can run any exemple having a conda.yaml file on yarn.
 
 
-To see this feature in action, you can also refer to the
-`Yarn example <https://github.com/mlflow/mlflow/tree/master/examples/yarn>`_, which includes
-the required Yarn backend configuration (``yarn_conf.json``), the required MLproject file, and a pex file.
+To see this feature in action, you can also refer to
+`Any example <https://github.com/mlflow/mlflow/tree/master/examples>`_, which includes the required MLproject file, and a conda.yaml.
+You just need to add the required Yarn backend configuration (``yarn_conf.json``).
 
 How it works
 ~~~~~~~~~~~~
 
-When you run an MLflow Project on Yarn, MLflow ship your pex to the yarn cluster and run
-the specified entry point.
+When you run an MLflow Project on Yarn, MLflow ship your conda env and your project folder to the yarn cluster and run
+the specified entry point using this env.
 
 
 Execution guide
@@ -631,12 +605,12 @@ Execution guide
 
 You can run your MLflow Project on Yarn by following these steps:
 
-1. package your project in a pex.
+1. Create your project with the needed MLproject file and a conda.yaml describing the necessary environment.
 
 2. Create a backend configuration JSON file with the following entries:
 
    - ``additional_files``
-     An array of strings that represents path to files that should be shipped to the cluster.
+     An array of strings that represents path to extra files that should be shipped to the cluster. (by default all your project and the conda env are shipped)
    - ``num_cores``
      The number of virtual cores to request.
    - ``memory``
@@ -663,13 +637,13 @@ You can run your MLflow Project on Yarn by following these steps:
         "hadoop_conf_dir": "/etc/hadoop/conf"
     }
 
-3. Create a MLproject file indicating your pex and your entrypoint:
+3. Create a MLproject file indicating your conda.yaml and your entrypoint:
 
     .. code-block:: yaml
 
       name: My Yarn Project
 
-      pex_env: mypex.pex
+      conda_env: conda.yaml
 
       entry_points:
           greet:
