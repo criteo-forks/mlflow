@@ -1,9 +1,10 @@
-name: tutorial
+conda_env: conda.yaml
 
 entry_points:
   main:
+    command: "echo 'Main entry point'"
+  greeter:
     parameters:
-      first_name: {type: string, default: John}
-      last_name: {type: string, default: Doe}
-      pex: {type: path}
-    command: "./{pex} {first_name} {l1_ratio}"
+      greeting: {type: string, default: "hi"}
+      name: string
+    command: "python greeter.py {greeting} {name}"
