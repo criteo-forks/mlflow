@@ -50,7 +50,8 @@ def run_yarn_job(remote_run, work_dir, parameters, experiment_id, cluster_spec,
     additional_files += yarn_config[YARN_ADDITIONAL_FILES]
     zipped_project = _zip_project(work_dir)
     additional_files.append(zipped_project)
-    packed_conda_env = _pack_conda_env(os.path.join(os.environ["MLFLOW_CONDA_HOME"], "envs", conda_env_name))
+    packed_conda_env = _pack_conda_env(os.path.join(
+        os.environ["MLFLOW_CONDA_HOME"], "envs", conda_env_name))
     additional_files.append(packed_conda_env)
 
     try:

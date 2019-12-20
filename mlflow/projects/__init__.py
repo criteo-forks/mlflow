@@ -204,7 +204,8 @@ def _run(uri, experiment_id, entry_point="main", version=None, parameters=None,
 
     elif backend == "yarn":
         from mlflow.projects import yarn
-        entry_point_command = _get_entry_point_command(project, entry_point, parameters, storage_dir)
+        entry_point_command = _get_entry_point_command(project, entry_point,
+                                                       parameters, storage_dir)
         conda_env_name = _get_or_create_conda_env(project.conda_env_path)
         yarn._validate_yarn_env(project)
         tracking.MlflowClient().set_tag(active_run.info.run_id, MLFLOW_PROJECT_BACKEND, "yarn")
