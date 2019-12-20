@@ -286,7 +286,7 @@ def make_tarfile(output_filename, source_dir, archive_name, custom_filter=None):
 
 def make_zipfile(archive_name, source_dir):
     with zipfile.ZipFile(archive_name, 'w', zipfile.ZIP_DEFLATED) as zip_file:
-        for root, dirs, files in os.walk(source_dir):
+        for root, _, files in os.walk(source_dir):
             for file in files:
                 zip_file.write(
                     os.path.join(root, file),
