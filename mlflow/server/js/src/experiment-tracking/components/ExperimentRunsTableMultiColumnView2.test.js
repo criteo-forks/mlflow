@@ -81,7 +81,7 @@ describe('ExperimentRunsTableMultiColumnView2', () => {
     instance.gridApi = {
       getFilterInstance: jest.fn(
         (columnName) => filterInstances.get(columnName)
-      )
+      ),
     };
     instance.onFilterChanged();
     expect(minimalProps.onFilter).toHaveBeenCalledWith({

@@ -213,6 +213,7 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
               textCustomComparator: (filter, value, filterText) => true,
               filterOptions: ['contains'],
               debounceMs: 2000,
+              suppressAndOrCondition: true,
             },
           };
         }),
@@ -244,6 +245,7 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
                 },
               ],
               debounceMs: 2000,
+              suppressAndOrCondition: true,
             },
             headerComponentParams: {
               ...commonSortOrderProps,
@@ -264,6 +266,7 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
             textCustomComparator: (filter, value, filterText) => true,
             filterOptions: ['contains'],
             debounceMs: 2000,
+            suppressAndOrCondition: true,
           },
         })),
       },
@@ -432,7 +435,7 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
           const columnType = MAP_COLUMNNAMES_TO_MLFLOW_NAMES.get(columnSplitId[0]);
           const columnName = columnSplitId[1];
           filters[columnType + "." + columnName] = [
-            filterInstance.getModel().type, filterInstance.getModel().filter
+            filterInstance.getModel().type, filterInstance.getModel().filter,
           ];
         }
       }
