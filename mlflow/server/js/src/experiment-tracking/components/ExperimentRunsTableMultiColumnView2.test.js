@@ -75,7 +75,7 @@ describe('ExperimentRunsTableMultiColumnView2', () => {
     { // With a space in parameter name
       colId: "$$$param$$$-foo bar",
       colDef: { field: "$$$param$$$-foo bar" },
-    },];
+    }];
     instance.columnApi = { getAllDisplayedColumns: jest.fn(() => columns) };
     const filterInstances = new Map([
       ["$$$param$$$-foo", { getModel: jest.fn(() => ({ type: "contains", filter: "myfilter_1" })) }],
