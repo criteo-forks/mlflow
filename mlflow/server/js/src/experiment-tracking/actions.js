@@ -105,6 +105,7 @@ export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, id = 
       run_view_type: runViewType,
       max_results: SEARCH_MAX_RESULTS,
       order_by: orderBy,
+      columns_to_whitelist: { all_columns: true, columns: [] },
     }),
     meta: { id: id },
   };
@@ -127,6 +128,7 @@ export const loadMoreRunsApi = (
     max_results: SEARCH_MAX_RESULTS,
     order_by: orderBy,
     page_token: pageToken,
+    columns_to_whitelist: { all_columns: true, columns: [] },
   }),
   meta: { id },
 });
