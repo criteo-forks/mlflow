@@ -1375,7 +1375,8 @@ class TestSqlAlchemyStoreSqlite(unittest.TestCase, AbstractStoreTest):
         filter_string = "params.generic_param = 'p_val' and metrics.common = 1.0"
         runs = {run.info.run_id: run for run in self.store.search_runs(
             [experiment_id], filter_string, ViewType.ALL,
-            columns_to_whitelist=['params.p_a', 'metrics.common', 'tags.donotexist', 'metrics.m_b'])}
+            columns_to_whitelist=['params.p_a', 'metrics.common',
+                                  'tags.donotexist', 'metrics.m_b'])}
         assert len(runs) == 2
 
         def assert_run_equals(run_data1, run_data2):

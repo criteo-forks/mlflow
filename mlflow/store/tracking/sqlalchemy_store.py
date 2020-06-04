@@ -883,12 +883,12 @@ def add_metrics_tags_params(queried_runs, session, columns_to_whitelist):
             queries[column_type] = queries[column_type].filter(
                 objects[column_type].key.in_(list_columns_to_whitelist))
 
-    _logger.info('new query!')
     for type_, object_ in objects.items():
         selectallin(queried_runs, queries[type_], object_.run_uuid, attr_name[type_])
 
 
-def selectallin(runs: List[SqlRun], query: sqlalchemy.orm.query.Query, attribute, attr_name: str) -> None:
+def selectallin(runs: List[SqlRun], query: sqlalchemy.orm.query.Query, attribute,
+                attr_name: str) -> None:
     run_ids = [run.run_uuid for run in runs]
     values = sorted(query.filter(attribute.in_(run_ids)).all(), key=operator.attrgetter('run_uuid'))
     values_grouped_by = {run_id: list(vals) for run_id, vals in itertools.groupby(
