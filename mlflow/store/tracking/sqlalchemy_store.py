@@ -4,6 +4,7 @@ import json
 import logging
 import operator
 import uuid
+from collections import defaultdict
 
 import math
 import sqlalchemy
@@ -878,10 +879,12 @@ def add_metrics_tags_params(queried_runs, session, columns_to_whitelist):
     if columns_to_whitelist is not None:
         words = [column.split('.') for column in sorted(columns_to_whitelist)]
         columns = [(word[0], '.'.join(word[1:])) for word in words]
-        for column_type, columns_name in itertools.groupby(columns, key=operator.itemgetter(0)):
-            list_columns_to_whitelist = [word[1] for word in columns_name]
+        filters = defaultdict(list)
+        for column in columns:
+            filters[column[0]].append(column[1])
+        for column_type in objects.keys():
             queries[column_type] = queries[column_type].filter(
-                objects[column_type].key.in_(list_columns_to_whitelist))
+                objects[column_type].key.in_(filters[column_type]))
 
     for type_, object_ in objects.items():
         selectallin(queried_runs, queries[type_], object_.run_uuid, attr_name[type_])

@@ -209,7 +209,6 @@ class RestStore(AbstractStore):
                         order_by=order_by,
                         page_token=page_token,
                         columns_to_whitelist=ctw)
-        req_body = message_to_json(sr)
         response_proto = self._call_endpoint(SearchRuns, req_body)
         runs = [Run.from_proto(proto_run) for proto_run in response_proto.runs]
         # If next_page_token is not set, we will see it as "". We need to convert this to None.
