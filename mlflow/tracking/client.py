@@ -346,14 +346,16 @@ class MlflowClient(object):
                      The default ordering is to sort by ``start_time DESC``, then ``run_id``.
         :param page_token: Token specifying the next page of results. It should be obtained from
             a ``search_runs`` call.
-        :param columns_to_whitelist: select columns (tags, params, metrics) to read. None means all columns
+        :param columns_to_whitelist: select columns (tags, params, metrics) to read.
+            None means all columns
 
         :return: A list of :py:class:`mlflow.entities.Run` objects that satisfy the search
             expressions. If the underlying tracking store supports pagination, the token for
             the next page may be obtained via the ``token`` attribute of the returned object.
         """
         return self._tracking_client.search_runs(experiment_ids, filter_string, run_view_type,
-                                                 max_results, order_by, page_token, columns_to_whitelist)
+                                                 max_results, order_by, page_token,
+                                                 columns_to_whitelist)
 
     # Registry API
 

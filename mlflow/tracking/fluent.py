@@ -423,7 +423,8 @@ def search_runs(experiment_ids=None, filter_string="", run_view_type=ViewType.AC
     :param order_by: List of columns to order by (e.g., "metrics.rmse"). The ``order_by`` column
                      can contain an optional ``DESC`` or ``ASC`` value. The default is ``ASC``.
                      The default ordering is to sort by ``start_time DESC``, then ``run_id``.
-    :param columns_to_whitelist: select columns (tags, params, metrics) to read. None means all columns
+    :param columns_to_whitelist: select columns (tags, params, metrics) to read.
+        None means all columns
 
     :return: A pandas.DataFrame of runs, where each metric, parameter, and tag
         are expanded into their own columns named metrics.*, params.*, and tags.*
@@ -502,7 +503,8 @@ def _get_paginated_runs(experiment_ids, filter_string, run_view_type, max_result
         runs_to_get = max_results-len(all_runs)
         if runs_to_get < NUM_RUNS_PER_PAGE_PANDAS:
             runs = MlflowClient().search_runs(experiment_ids, filter_string, run_view_type,
-                                              runs_to_get, order_by, next_page_token, columns_to_whitelist)
+                                              runs_to_get, order_by, next_page_token,
+                                              columns_to_whitelist)
         else:
             runs = MlflowClient().search_runs(experiment_ids, filter_string, run_view_type,
                                               NUM_RUNS_PER_PAGE_PANDAS, order_by, next_page_token,
