@@ -200,8 +200,10 @@ class RestStore(AbstractStore):
     def _search_runs(self, experiment_ids, filter_string, run_view_type, max_results, order_by,
                      page_token, columns_to_whitelist):
         experiment_ids = [str(experiment_id) for experiment_id in experiment_ids]
-        ctw = ColumnToWhitelist(all_columns=columns_to_whitelist is None,
-                                columns=columns_to_whitelist)
+        if columns_to_whitelist is not None:
+            ctw = ColumnToWhitelist(columns=columns_to_whitelist)
+        else:
+            ctw = None
         sr = SearchRuns(experiment_ids=experiment_ids,
                         filter=filter_string,
                         run_view_type=ViewType.to_proto(run_view_type),

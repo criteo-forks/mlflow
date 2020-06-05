@@ -36414,29 +36414,20 @@ public final class Service {
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>required bool all_columns = 1;</code>
-     */
-    boolean hasAllColumns();
-    /**
-     * <code>required bool all_columns = 1;</code>
-     */
-    boolean getAllColumns();
-
-    /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     java.util.List<java.lang.String>
         getColumnsList();
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     int getColumnsCount();
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     java.lang.String getColumns(int index);
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     com.google.protobuf.ByteString
         getColumnsBytes(int index);
@@ -36454,7 +36445,6 @@ public final class Service {
       super(builder);
     }
     private ColumnToWhitelist() {
-      allColumns_ = false;
       columns_ = com.google.protobuf.LazyStringArrayList.EMPTY;
     }
 
@@ -36482,16 +36472,11 @@ public final class Service {
             case 0:
               done = true;
               break;
-            case 8: {
-              bitField0_ |= 0x00000001;
-              allColumns_ = input.readBool();
-              break;
-            }
-            case 18: {
+            case 10: {
               com.google.protobuf.ByteString bs = input.readBytes();
-              if (!((mutable_bitField0_ & 0x00000002) == 0x00000002)) {
+              if (!((mutable_bitField0_ & 0x00000001) == 0x00000001)) {
                 columns_ = new com.google.protobuf.LazyStringArrayList();
-                mutable_bitField0_ |= 0x00000002;
+                mutable_bitField0_ |= 0x00000001;
               }
               columns_.add(bs);
               break;
@@ -36511,7 +36496,7 @@ public final class Service {
         throw new com.google.protobuf.InvalidProtocolBufferException(
             e).setUnfinishedMessage(this);
       } finally {
-        if (((mutable_bitField0_ & 0x00000002) == 0x00000002)) {
+        if (((mutable_bitField0_ & 0x00000001) == 0x00000001)) {
           columns_ = columns_.getUnmodifiableView();
         }
         this.unknownFields = unknownFields.build();
@@ -36531,45 +36516,29 @@ public final class Service {
               org.mlflow.api.proto.Service.ColumnToWhitelist.class, org.mlflow.api.proto.Service.ColumnToWhitelist.Builder.class);
     }
 
-    private int bitField0_;
-    public static final int ALL_COLUMNS_FIELD_NUMBER = 1;
-    private boolean allColumns_;
-    /**
-     * <code>required bool all_columns = 1;</code>
-     */
-    public boolean hasAllColumns() {
-      return ((bitField0_ & 0x00000001) == 0x00000001);
-    }
-    /**
-     * <code>required bool all_columns = 1;</code>
-     */
-    public boolean getAllColumns() {
-      return allColumns_;
-    }
-
-    public static final int COLUMNS_FIELD_NUMBER = 2;
+    public static final int COLUMNS_FIELD_NUMBER = 1;
     private com.google.protobuf.LazyStringList columns_;
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     public com.google.protobuf.ProtocolStringList
         getColumnsList() {
       return columns_;
     }
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     public int getColumnsCount() {
       return columns_.size();
     }
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     public java.lang.String getColumns(int index) {
       return columns_.get(index);
     }
     /**
-     * <code>repeated string columns = 2;</code>
+     * <code>repeated string columns = 1;</code>
      */
     public com.google.protobuf.ByteString
         getColumnsBytes(int index) {
@@ -36583,10 +36552,6 @@ public final class Service {
       if (isInitialized == 1) return true;
       if (isInitialized == 0) return false;
 
-      if (!hasAllColumns()) {
-        memoizedIsInitialized = 0;
-        return false;
-      }
       memoizedIsInitialized = 1;
       return true;
     }
@@ -36594,11 +36559,8 @@ public final class Service {
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (((bitField0_ & 0x00000001) == 0x00000001)) {
-        output.writeBool(1, allColumns_);
-      }
       for (int i = 0; i < columns_.size(); i++) {
-        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, columns_.getRaw(i));
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, columns_.getRaw(i));
       }
       unknownFields.writeTo(output);
     }
@@ -36609,10 +36571,6 @@ public final class Service {
       if (size != -1) return size;
 
       size = 0;
-      if (((bitField0_ & 0x00000001) == 0x00000001)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(1, allColumns_);
-      }
       {
         int dataSize = 0;
         for (int i = 0; i < columns_.size(); i++) {
@@ -36637,11 +36595,6 @@ public final class Service {
       org.mlflow.api.proto.Service.ColumnToWhitelist other = (org.mlflow.api.proto.Service.ColumnToWhitelist) obj;
 
       boolean result = true;
-      result = result && (hasAllColumns() == other.hasAllColumns());
-      if (hasAllColumns()) {
-        result = result && (getAllColumns()
-            == other.getAllColumns());
-      }
       result = result && getColumnsList()
           .equals(other.getColumnsList());
       result = result && unknownFields.equals(other.unknownFields);
@@ -36655,11 +36608,6 @@ public final class Service {
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      if (hasAllColumns()) {
-        hash = (37 * hash) + ALL_COLUMNS_FIELD_NUMBER;
-        hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-            getAllColumns());
-      }
       if (getColumnsCount() > 0) {
         hash = (37 * hash) + COLUMNS_FIELD_NUMBER;
         hash = (53 * hash) + getColumnsList().hashCode();
@@ -36797,10 +36745,8 @@ public final class Service {
       @java.lang.Override
       public Builder clear() {
         super.clear();
-        allColumns_ = false;
-        bitField0_ = (bitField0_ & ~0x00000001);
         columns_ = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0_ = (bitField0_ & ~0x00000002);
+        bitField0_ = (bitField0_ & ~0x00000001);
         return this;
       }
 
@@ -36828,17 +36774,11 @@ public final class Service {
       public org.mlflow.api.proto.Service.ColumnToWhitelist buildPartial() {
         org.mlflow.api.proto.Service.ColumnToWhitelist result = new org.mlflow.api.proto.Service.ColumnToWhitelist(this);
         int from_bitField0_ = bitField0_;
-        int to_bitField0_ = 0;
-        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
-          to_bitField0_ |= 0x00000001;
-        }
-        result.allColumns_ = allColumns_;
-        if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        if (((bitField0_ & 0x00000001) == 0x00000001)) {
           columns_ = columns_.getUnmodifiableView();
-          bitField0_ = (bitField0_ & ~0x00000002);
+          bitField0_ = (bitField0_ & ~0x00000001);
         }
         result.columns_ = columns_;
-        result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
       }
@@ -36887,13 +36827,10 @@ public final class Service {
 
       public Builder mergeFrom(org.mlflow.api.proto.Service.ColumnToWhitelist other) {
         if (other == org.mlflow.api.proto.Service.ColumnToWhitelist.getDefaultInstance()) return this;
-        if (other.hasAllColumns()) {
-          setAllColumns(other.getAllColumns());
-        }
         if (!other.columns_.isEmpty()) {
           if (columns_.isEmpty()) {
             columns_ = other.columns_;
-            bitField0_ = (bitField0_ & ~0x00000002);
+            bitField0_ = (bitField0_ & ~0x00000001);
           } else {
             ensureColumnsIsMutable();
             columns_.addAll(other.columns_);
@@ -36907,9 +36844,6 @@ public final class Service {
 
       @java.lang.Override
       public final boolean isInitialized() {
-        if (!hasAllColumns()) {
-          return false;
-        }
         return true;
       }
 
@@ -36933,73 +36867,41 @@ public final class Service {
       }
       private int bitField0_;
 
-      private boolean allColumns_ ;
-      /**
-       * <code>required bool all_columns = 1;</code>
-       */
-      public boolean hasAllColumns() {
-        return ((bitField0_ & 0x00000001) == 0x00000001);
-      }
-      /**
-       * <code>required bool all_columns = 1;</code>
-       */
-      public boolean getAllColumns() {
-        return allColumns_;
-      }
-      /**
-       * <code>required bool all_columns = 1;</code>
-       */
-      public Builder setAllColumns(boolean value) {
-        bitField0_ |= 0x00000001;
-        allColumns_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>required bool all_columns = 1;</code>
-       */
-      public Builder clearAllColumns() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        allColumns_ = false;
-        onChanged();
-        return this;
-      }
-
       private com.google.protobuf.LazyStringList columns_ = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureColumnsIsMutable() {
-        if (!((bitField0_ & 0x00000002) == 0x00000002)) {
+        if (!((bitField0_ & 0x00000001) == 0x00000001)) {
           columns_ = new com.google.protobuf.LazyStringArrayList(columns_);
-          bitField0_ |= 0x00000002;
+          bitField0_ |= 0x00000001;
          }
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public com.google.protobuf.ProtocolStringList
           getColumnsList() {
         return columns_.getUnmodifiableView();
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public int getColumnsCount() {
         return columns_.size();
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public java.lang.String getColumns(int index) {
         return columns_.get(index);
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public com.google.protobuf.ByteString
           getColumnsBytes(int index) {
         return columns_.getByteString(index);
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public Builder setColumns(
           int index, java.lang.String value) {
@@ -37012,7 +36914,7 @@ public final class Service {
         return this;
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public Builder addColumns(
           java.lang.String value) {
@@ -37025,7 +36927,7 @@ public final class Service {
         return this;
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public Builder addAllColumns(
           java.lang.Iterable<java.lang.String> values) {
@@ -37036,16 +36938,16 @@ public final class Service {
         return this;
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public Builder clearColumns() {
         columns_ = com.google.protobuf.LazyStringArrayList.EMPTY;
-        bitField0_ = (bitField0_ & ~0x00000002);
+        bitField0_ = (bitField0_ & ~0x00000001);
         onChanged();
         return this;
       }
       /**
-       * <code>repeated string columns = 2;</code>
+       * <code>repeated string columns = 1;</code>
        */
       public Builder addColumnsBytes(
           com.google.protobuf.ByteString value) {
@@ -37295,15 +37197,15 @@ public final class Service {
         getPageTokenBytes();
 
     /**
-     * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+     * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
      */
     boolean hasColumnsToWhitelist();
     /**
-     * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+     * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
      */
     org.mlflow.api.proto.Service.ColumnToWhitelist getColumnsToWhitelist();
     /**
-     * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+     * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
      */
     org.mlflow.api.proto.Service.ColumnToWhitelistOrBuilder getColumnsToWhitelistOrBuilder();
   }
@@ -38786,19 +38688,19 @@ public final class Service {
     public static final int COLUMNS_TO_WHITELIST_FIELD_NUMBER = 8;
     private org.mlflow.api.proto.Service.ColumnToWhitelist columnsToWhitelist_;
     /**
-     * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+     * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
      */
     public boolean hasColumnsToWhitelist() {
       return ((bitField0_ & 0x00000010) == 0x00000010);
     }
     /**
-     * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+     * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
      */
     public org.mlflow.api.proto.Service.ColumnToWhitelist getColumnsToWhitelist() {
       return columnsToWhitelist_ == null ? org.mlflow.api.proto.Service.ColumnToWhitelist.getDefaultInstance() : columnsToWhitelist_;
     }
     /**
-     * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+     * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
      */
     public org.mlflow.api.proto.Service.ColumnToWhitelistOrBuilder getColumnsToWhitelistOrBuilder() {
       return columnsToWhitelist_ == null ? org.mlflow.api.proto.Service.ColumnToWhitelist.getDefaultInstance() : columnsToWhitelist_;
@@ -38811,14 +38713,6 @@ public final class Service {
       if (isInitialized == 1) return true;
       if (isInitialized == 0) return false;
 
-      if (!hasColumnsToWhitelist()) {
-        memoizedIsInitialized = 0;
-        return false;
-      }
-      if (!getColumnsToWhitelist().isInitialized()) {
-        memoizedIsInitialized = 0;
-        return false;
-      }
       memoizedIsInitialized = 1;
       return true;
     }
@@ -39282,12 +39176,6 @@ public final class Service {
 
       @java.lang.Override
       public final boolean isInitialized() {
-        if (!hasColumnsToWhitelist()) {
-          return false;
-        }
-        if (!getColumnsToWhitelist().isInitialized()) {
-          return false;
-        }
         return true;
       }
 
@@ -39926,13 +39814,13 @@ public final class Service {
       private com.google.protobuf.SingleFieldBuilderV3<
           org.mlflow.api.proto.Service.ColumnToWhitelist, org.mlflow.api.proto.Service.ColumnToWhitelist.Builder, org.mlflow.api.proto.Service.ColumnToWhitelistOrBuilder> columnsToWhitelistBuilder_;
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public boolean hasColumnsToWhitelist() {
         return ((bitField0_ & 0x00000040) == 0x00000040);
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public org.mlflow.api.proto.Service.ColumnToWhitelist getColumnsToWhitelist() {
         if (columnsToWhitelistBuilder_ == null) {
@@ -39942,7 +39830,7 @@ public final class Service {
         }
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public Builder setColumnsToWhitelist(org.mlflow.api.proto.Service.ColumnToWhitelist value) {
         if (columnsToWhitelistBuilder_ == null) {
@@ -39958,7 +39846,7 @@ public final class Service {
         return this;
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public Builder setColumnsToWhitelist(
           org.mlflow.api.proto.Service.ColumnToWhitelist.Builder builderForValue) {
@@ -39972,7 +39860,7 @@ public final class Service {
         return this;
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public Builder mergeColumnsToWhitelist(org.mlflow.api.proto.Service.ColumnToWhitelist value) {
         if (columnsToWhitelistBuilder_ == null) {
@@ -39992,7 +39880,7 @@ public final class Service {
         return this;
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public Builder clearColumnsToWhitelist() {
         if (columnsToWhitelistBuilder_ == null) {
@@ -40005,7 +39893,7 @@ public final class Service {
         return this;
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public org.mlflow.api.proto.Service.ColumnToWhitelist.Builder getColumnsToWhitelistBuilder() {
         bitField0_ |= 0x00000040;
@@ -40013,7 +39901,7 @@ public final class Service {
         return getColumnsToWhitelistFieldBuilder().getBuilder();
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       public org.mlflow.api.proto.Service.ColumnToWhitelistOrBuilder getColumnsToWhitelistOrBuilder() {
         if (columnsToWhitelistBuilder_ != null) {
@@ -40024,7 +39912,7 @@ public final class Service {
         }
       }
       /**
-       * <code>required .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
+       * <code>optional .mlflow.ColumnToWhitelist columns_to_whitelist = 8;</code>
        */
       private com.google.protobuf.SingleFieldBuilderV3<
           org.mlflow.api.proto.Service.ColumnToWhitelist, org.mlflow.api.proto.Service.ColumnToWhitelist.Builder, org.mlflow.api.proto.Service.ColumnToWhitelistOrBuilder> 
@@ -54018,170 +53906,170 @@ public final class Service {
       "view_type\030\002 \002(\0162\020.mlflow.ViewType\0329\n\010Res" +
       "ponse\022\017\n\007metrics\030\001 \003(\t\022\016\n\006params\030\002 \003(\t\022\014" +
       "\n\004tags\030\003 \003(\t:+\342?(\n&com.databricks.rpc.RP" +
-      "C[$this.Response]\"9\n\021ColumnToWhitelist\022\023" +
-      "\n\013all_columns\030\001 \002(\010\022\017\n\007columns\030\002 \003(\t\"\321\002\n" +
-      "\nSearchRuns\022\026\n\016experiment_ids\030\001 \003(\t\022\016\n\006f" +
-      "ilter\030\004 \001(\t\0224\n\rrun_view_type\030\003 \001(\0162\020.mlf" +
-      "low.ViewType:\013ACTIVE_ONLY\022\031\n\013max_results" +
-      "\030\005 \001(\005:\0041000\022\020\n\010order_by\030\006 \003(\t\022\022\n\npage_t" +
-      "oken\030\007 \001(\t\0227\n\024columns_to_whitelist\030\010 \002(\013" +
-      "2\031.mlflow.ColumnToWhitelist\032>\n\010Response\022" +
-      "\031\n\004runs\030\001 \003(\0132\013.mlflow.Run\022\027\n\017next_page_" +
-      "token\030\002 \001(\t:+\342?(\n&com.databricks.rpc.RPC" +
-      "[$this.Response]\"\253\001\n\rListArtifacts\022\016\n\006ru" +
-      "n_id\030\003 \001(\t\022\020\n\010run_uuid\030\001 \001(\t\022\014\n\004path\030\002 \001" +
-      "(\t\032=\n\010Response\022\020\n\010root_uri\030\001 \001(\t\022\037\n\005file" +
-      "s\030\002 \003(\0132\020.mlflow.FileInfo:+\342?(\n&com.data" +
-      "bricks.rpc.RPC[$this.Response]\";\n\010FileIn" +
-      "fo\022\014\n\004path\030\001 \001(\t\022\016\n\006is_dir\030\002 \001(\010\022\021\n\tfile" +
-      "_size\030\003 \001(\003\"\250\001\n\020GetMetricHistory\022\016\n\006run_" +
-      "id\030\003 \001(\t\022\020\n\010run_uuid\030\001 \001(\t\022\030\n\nmetric_key" +
-      "\030\002 \001(\tB\004\370\206\031\001\032+\n\010Response\022\037\n\007metrics\030\001 \003(" +
-      "\0132\016.mlflow.Metric:+\342?(\n&com.databricks.r" +
-      "pc.RPC[$this.Response]\"\261\001\n\010LogBatch\022\016\n\006r" +
-      "un_id\030\001 \001(\t\022\037\n\007metrics\030\002 \003(\0132\016.mlflow.Me" +
-      "tric\022\035\n\006params\030\003 \003(\0132\r.mlflow.Param\022\034\n\004t" +
-      "ags\030\004 \003(\0132\016.mlflow.RunTag\032\n\n\010Response:+\342" +
-      "?(\n&com.databricks.rpc.RPC[$this.Respons" +
-      "e]\"g\n\010LogModel\022\016\n\006run_id\030\001 \001(\t\022\022\n\nmodel_" +
-      "json\030\002 \001(\t\032\n\n\010Response:+\342?(\n&com.databri" +
-      "cks.rpc.RPC[$this.Response]\"\225\001\n\023GetExper" +
-      "imentByName\022\035\n\017experiment_name\030\001 \001(\tB\004\370\206" +
-      "\031\001\0322\n\010Response\022&\n\nexperiment\030\001 \001(\0132\022.mlf" +
-      "low.Experiment:+\342?(\n&com.databricks.rpc." +
-      "RPC[$this.Response]\"\216\001\n\027UpdateArtifactsL" +
-      "ocation\022\024\n\006run_id\030\001 \001(\tB\004\370\206\031\001\022$\n\026new_art" +
-      "ifacts_location\030\002 \001(\tB\004\370\206\031\001\032\n\n\010Response:" +
-      "+\342?(\n&com.databricks.rpc.RPC[$this.Respo" +
-      "nse]\"Y\n\013GetVcsRegex\032\035\n\010Response\022\021\n\tvcs_r" +
-      "egex\030\001 \001(\t:+\342?(\n&com.databricks.rpc.RPC[" +
-      "$this.Response]\"c\n\tGetVcsUrl\022\014\n\004type\030\001 \001" +
-      "(\t\032\033\n\010Response\022\017\n\007vcs_url\030\001 \001(\t:+\342?(\n&co" +
-      "m.databricks.rpc.RPC[$this.Response]*6\n\010" +
-      "ViewType\022\017\n\013ACTIVE_ONLY\020\001\022\020\n\014DELETED_ONL" +
-      "Y\020\002\022\007\n\003ALL\020\003*I\n\nSourceType\022\014\n\010NOTEBOOK\020\001" +
-      "\022\007\n\003JOB\020\002\022\013\n\007PROJECT\020\003\022\t\n\005LOCAL\020\004\022\014\n\007UNK" +
-      "NOWN\020\350\007*M\n\tRunStatus\022\013\n\007RUNNING\020\001\022\r\n\tSCH" +
-      "EDULED\020\002\022\014\n\010FINISHED\020\003\022\n\n\006FAILED\020\004\022\n\n\006KI" +
-      "LLED\020\0052\346$\n\rMlflowService\022\246\001\n\023getExperime" +
-      "ntByName\022\033.mlflow.GetExperimentByName\032$." +
-      "mlflow.GetExperimentByName.Response\"L\362\206\031" +
-      "H\n,\n\003GET\022\037/mlflow/experiments/get-by-nam" +
-      "e\032\004\010\002\020\000\020\001*\026Get Experiment By Name\022\306\001\n\020cr" +
-      "eateExperiment\022\030.mlflow.CreateExperiment" +
-      "\032!.mlflow.CreateExperiment.Response\"u\362\206\031" +
-      "q\n(\n\004POST\022\032/mlflow/experiments/create\032\004\010" +
+      "C[$this.Response]\"$\n\021ColumnToWhitelist\022\017" +
+      "\n\007columns\030\001 \003(\t\"\321\002\n\nSearchRuns\022\026\n\016experi" +
+      "ment_ids\030\001 \003(\t\022\016\n\006filter\030\004 \001(\t\0224\n\rrun_vi" +
+      "ew_type\030\003 \001(\0162\020.mlflow.ViewType:\013ACTIVE_" +
+      "ONLY\022\031\n\013max_results\030\005 \001(\005:\0041000\022\020\n\010order" +
+      "_by\030\006 \003(\t\022\022\n\npage_token\030\007 \001(\t\0227\n\024columns" +
+      "_to_whitelist\030\010 \001(\0132\031.mlflow.ColumnToWhi" +
+      "telist\032>\n\010Response\022\031\n\004runs\030\001 \003(\0132\013.mlflo" +
+      "w.Run\022\027\n\017next_page_token\030\002 \001(\t:+\342?(\n&com" +
+      ".databricks.rpc.RPC[$this.Response]\"\253\001\n\r" +
+      "ListArtifacts\022\016\n\006run_id\030\003 \001(\t\022\020\n\010run_uui" +
+      "d\030\001 \001(\t\022\014\n\004path\030\002 \001(\t\032=\n\010Response\022\020\n\010roo" +
+      "t_uri\030\001 \001(\t\022\037\n\005files\030\002 \003(\0132\020.mlflow.File" +
+      "Info:+\342?(\n&com.databricks.rpc.RPC[$this." +
+      "Response]\";\n\010FileInfo\022\014\n\004path\030\001 \001(\t\022\016\n\006i" +
+      "s_dir\030\002 \001(\010\022\021\n\tfile_size\030\003 \001(\003\"\250\001\n\020GetMe" +
+      "tricHistory\022\016\n\006run_id\030\003 \001(\t\022\020\n\010run_uuid\030" +
+      "\001 \001(\t\022\030\n\nmetric_key\030\002 \001(\tB\004\370\206\031\001\032+\n\010Respo" +
+      "nse\022\037\n\007metrics\030\001 \003(\0132\016.mlflow.Metric:+\342?" +
+      "(\n&com.databricks.rpc.RPC[$this.Response" +
+      "]\"\261\001\n\010LogBatch\022\016\n\006run_id\030\001 \001(\t\022\037\n\007metric" +
+      "s\030\002 \003(\0132\016.mlflow.Metric\022\035\n\006params\030\003 \003(\0132" +
+      "\r.mlflow.Param\022\034\n\004tags\030\004 \003(\0132\016.mlflow.Ru" +
+      "nTag\032\n\n\010Response:+\342?(\n&com.databricks.rp" +
+      "c.RPC[$this.Response]\"g\n\010LogModel\022\016\n\006run" +
+      "_id\030\001 \001(\t\022\022\n\nmodel_json\030\002 \001(\t\032\n\n\010Respons" +
+      "e:+\342?(\n&com.databricks.rpc.RPC[$this.Res" +
+      "ponse]\"\225\001\n\023GetExperimentByName\022\035\n\017experi" +
+      "ment_name\030\001 \001(\tB\004\370\206\031\001\0322\n\010Response\022&\n\nexp" +
+      "eriment\030\001 \001(\0132\022.mlflow.Experiment:+\342?(\n&" +
+      "com.databricks.rpc.RPC[$this.Response]\"\216" +
+      "\001\n\027UpdateArtifactsLocation\022\024\n\006run_id\030\001 \001" +
+      "(\tB\004\370\206\031\001\022$\n\026new_artifacts_location\030\002 \001(\t" +
+      "B\004\370\206\031\001\032\n\n\010Response:+\342?(\n&com.databricks." +
+      "rpc.RPC[$this.Response]\"Y\n\013GetVcsRegex\032\035" +
+      "\n\010Response\022\021\n\tvcs_regex\030\001 \001(\t:+\342?(\n&com." +
+      "databricks.rpc.RPC[$this.Response]\"c\n\tGe" +
+      "tVcsUrl\022\014\n\004type\030\001 \001(\t\032\033\n\010Response\022\017\n\007vcs" +
+      "_url\030\001 \001(\t:+\342?(\n&com.databricks.rpc.RPC[" +
+      "$this.Response]*6\n\010ViewType\022\017\n\013ACTIVE_ON" +
+      "LY\020\001\022\020\n\014DELETED_ONLY\020\002\022\007\n\003ALL\020\003*I\n\nSourc" +
+      "eType\022\014\n\010NOTEBOOK\020\001\022\007\n\003JOB\020\002\022\013\n\007PROJECT\020" +
+      "\003\022\t\n\005LOCAL\020\004\022\014\n\007UNKNOWN\020\350\007*M\n\tRunStatus\022" +
+      "\013\n\007RUNNING\020\001\022\r\n\tSCHEDULED\020\002\022\014\n\010FINISHED\020" +
+      "\003\022\n\n\006FAILED\020\004\022\n\n\006KILLED\020\0052\346$\n\rMlflowServ" +
+      "ice\022\246\001\n\023getExperimentByName\022\033.mlflow.Get" +
+      "ExperimentByName\032$.mlflow.GetExperimentB" +
+      "yName.Response\"L\362\206\031H\n,\n\003GET\022\037/mlflow/exp" +
+      "eriments/get-by-name\032\004\010\002\020\000\020\001*\026Get Experi" +
+      "ment By Name\022\306\001\n\020createExperiment\022\030.mlfl" +
+      "ow.CreateExperiment\032!.mlflow.CreateExper" +
+      "iment.Response\"u\362\206\031q\n(\n\004POST\022\032/mlflow/ex" +
+      "periments/create\032\004\010\002\020\000\n0\n\004POST\022\"/preview" +
+      "/mlflow/experiments/create\032\004\010\002\020\000\020\001*\021Crea" +
+      "te Experiment\022\274\001\n\017listExperiments\022\027.mlfl" +
+      "ow.ListExperiments\032 .mlflow.ListExperime" +
+      "nts.Response\"n\362\206\031j\n%\n\003GET\022\030/mlflow/exper" +
+      "iments/list\032\004\010\002\020\000\n-\n\003GET\022 /preview/mlflo" +
+      "w/experiments/list\032\004\010\002\020\000\020\001*\020List Experim" +
+      "ents\022\262\001\n\rgetExperiment\022\025.mlflow.GetExper" +
+      "iment\032\036.mlflow.GetExperiment.Response\"j\362" +
+      "\206\031f\n$\n\003GET\022\027/mlflow/experiments/get\032\004\010\002\020" +
+      "\000\n,\n\003GET\022\037/preview/mlflow/experiments/ge" +
+      "t\032\004\010\002\020\000\020\001*\016Get Experiment\022\306\001\n\020deleteExpe" +
+      "riment\022\030.mlflow.DeleteExperiment\032!.mlflo" +
+      "w.DeleteExperiment.Response\"u\362\206\031q\n(\n\004POS" +
+      "T\022\032/mlflow/experiments/delete\032\004\010\002\020\000\n0\n\004P" +
+      "OST\022\"/preview/mlflow/experiments/delete\032" +
+      "\004\010\002\020\000\020\001*\021Delete Experiment\022\314\001\n\021restoreEx" +
+      "periment\022\031.mlflow.RestoreExperiment\032\".ml" +
+      "flow.RestoreExperiment.Response\"x\362\206\031t\n)\n" +
+      "\004POST\022\033/mlflow/experiments/restore\032\004\010\002\020\000" +
+      "\n1\n\004POST\022#/preview/mlflow/experiments/re" +
+      "store\032\004\010\002\020\000\020\001*\022Restore Experiment\022\306\001\n\020up" +
+      "dateExperiment\022\030.mlflow.UpdateExperiment" +
+      "\032!.mlflow.UpdateExperiment.Response\"u\362\206\031" +
+      "q\n(\n\004POST\022\032/mlflow/experiments/update\032\004\010" +
       "\002\020\000\n0\n\004POST\022\"/preview/mlflow/experiments" +
-      "/create\032\004\010\002\020\000\020\001*\021Create Experiment\022\274\001\n\017l" +
-      "istExperiments\022\027.mlflow.ListExperiments\032" +
-      " .mlflow.ListExperiments.Response\"n\362\206\031j\n" +
-      "%\n\003GET\022\030/mlflow/experiments/list\032\004\010\002\020\000\n-" +
-      "\n\003GET\022 /preview/mlflow/experiments/list\032" +
-      "\004\010\002\020\000\020\001*\020List Experiments\022\262\001\n\rgetExperim" +
-      "ent\022\025.mlflow.GetExperiment\032\036.mlflow.GetE" +
-      "xperiment.Response\"j\362\206\031f\n$\n\003GET\022\027/mlflow" +
-      "/experiments/get\032\004\010\002\020\000\n,\n\003GET\022\037/preview/" +
-      "mlflow/experiments/get\032\004\010\002\020\000\020\001*\016Get Expe" +
-      "riment\022\306\001\n\020deleteExperiment\022\030.mlflow.Del" +
-      "eteExperiment\032!.mlflow.DeleteExperiment." +
-      "Response\"u\362\206\031q\n(\n\004POST\022\032/mlflow/experime" +
-      "nts/delete\032\004\010\002\020\000\n0\n\004POST\022\"/preview/mlflo" +
-      "w/experiments/delete\032\004\010\002\020\000\020\001*\021Delete Exp" +
-      "eriment\022\314\001\n\021restoreExperiment\022\031.mlflow.R" +
-      "estoreExperiment\032\".mlflow.RestoreExperim" +
-      "ent.Response\"x\362\206\031t\n)\n\004POST\022\033/mlflow/expe" +
-      "riments/restore\032\004\010\002\020\000\n1\n\004POST\022#/preview/" +
-      "mlflow/experiments/restore\032\004\010\002\020\000\020\001*\022Rest" +
-      "ore Experiment\022\306\001\n\020updateExperiment\022\030.ml" +
-      "flow.UpdateExperiment\032!.mlflow.UpdateExp" +
-      "eriment.Response\"u\362\206\031q\n(\n\004POST\022\032/mlflow/" +
-      "experiments/update\032\004\010\002\020\000\n0\n\004POST\022\"/previ" +
-      "ew/mlflow/experiments/update\032\004\010\002\020\000\020\001*\021Up" +
-      "date Experiment\022\234\001\n\tcreateRun\022\021.mlflow.C" +
-      "reateRun\032\032.mlflow.CreateRun.Response\"`\362\206" +
-      "\031\\\n!\n\004POST\022\023/mlflow/runs/create\032\004\010\002\020\000\n)\n" +
-      "\004POST\022\033/preview/mlflow/runs/create\032\004\010\002\020\000" +
-      "\020\001*\nCreate Run\022\234\001\n\tupdateRun\022\021.mlflow.Up" +
-      "dateRun\032\032.mlflow.UpdateRun.Response\"`\362\206\031" +
-      "\\\n!\n\004POST\022\023/mlflow/runs/update\032\004\010\002\020\000\n)\n\004" +
-      "POST\022\033/preview/mlflow/runs/update\032\004\010\002\020\000\020" +
-      "\001*\nUpdate Run\022\234\001\n\tdeleteRun\022\021.mlflow.Del" +
-      "eteRun\032\032.mlflow.DeleteRun.Response\"`\362\206\031\\" +
-      "\n!\n\004POST\022\023/mlflow/runs/delete\032\004\010\002\020\000\n)\n\004P" +
-      "OST\022\033/preview/mlflow/runs/delete\032\004\010\002\020\000\020\001" +
-      "*\nDelete Run\022\242\001\n\nrestoreRun\022\022.mlflow.Res" +
-      "toreRun\032\033.mlflow.RestoreRun.Response\"c\362\206" +
-      "\031_\n\"\n\004POST\022\024/mlflow/runs/restore\032\004\010\002\020\000\n*" +
-      "\n\004POST\022\034/preview/mlflow/runs/restore\032\004\010\002" +
-      "\020\000\020\001*\013Restore Run\022\244\001\n\tlogMetric\022\021.mlflow" +
-      ".LogMetric\032\032.mlflow.LogMetric.Response\"h" +
-      "\362\206\031d\n%\n\004POST\022\027/mlflow/runs/log-metric\032\004\010" +
-      "\002\020\000\n-\n\004POST\022\037/preview/mlflow/runs/log-me" +
-      "tric\032\004\010\002\020\000\020\001*\nLog Metric\022\246\001\n\010logParam\022\020." +
-      "mlflow.LogParam\032\031.mlflow.LogParam.Respon" +
-      "se\"m\362\206\031i\n(\n\004POST\022\032/mlflow/runs/log-param" +
-      "eter\032\004\010\002\020\000\n0\n\004POST\022\"/preview/mlflow/runs" +
-      "/log-parameter\032\004\010\002\020\000\020\001*\tLog Param\022\341\001\n\020se" +
-      "tExperimentTag\022\030.mlflow.SetExperimentTag" +
-      "\032!.mlflow.SetExperimentTag.Response\"\217\001\362\206" +
-      "\031\212\001\n4\n\004POST\022&/mlflow/experiments/set-exp" +
-      "eriment-tag\032\004\010\002\020\000\n<\n\004POST\022./preview/mlfl" +
-      "ow/experiments/set-experiment-tag\032\004\010\002\020\000\020" +
-      "\001*\022Set Experiment Tag\022\222\001\n\006setTag\022\016.mlflo" +
-      "w.SetTag\032\027.mlflow.SetTag.Response\"_\362\206\031[\n" +
-      "\"\n\004POST\022\024/mlflow/runs/set-tag\032\004\010\002\020\000\n*\n\004P" +
-      "OST\022\034/preview/mlflow/runs/set-tag\032\004\010\002\020\000\020" +
-      "\001*\007Set Tag\022\244\001\n\tdeleteTag\022\021.mlflow.Delete" +
-      "Tag\032\032.mlflow.DeleteTag.Response\"h\362\206\031d\n%\n" +
-      "\004POST\022\027/mlflow/runs/delete-tag\032\004\010\002\020\000\n-\n\004" +
-      "POST\022\037/preview/mlflow/runs/delete-tag\032\004\010" +
-      "\002\020\000\020\001*\nDelete Tag\022\210\001\n\006getRun\022\016.mlflow.Ge" +
-      "tRun\032\027.mlflow.GetRun.Response\"U\362\206\031Q\n\035\n\003G" +
-      "ET\022\020/mlflow/runs/get\032\004\010\002\020\000\n%\n\003GET\022\030/prev" +
-      "iew/mlflow/runs/get\032\004\010\002\020\000\020\001*\007Get Run\022\261\001\n" +
-      "\016listAllColumns\022\026.mlflow.ListAllColumns\032" +
-      "\037.mlflow.ListAllColumns.Response\"f\362\206\031b\n!" +
-      "\n\003GET\022\024/mlflow/columns/list\032\004\010\002\020\000\n)\n\003GET" +
-      "\022\034/preview/mlflow/columns/list\032\004\010\002\020\000\020\001*\020" +
-      "List all columns\022\314\001\n\nsearchRuns\022\022.mlflow" +
-      ".SearchRuns\032\033.mlflow.SearchRuns.Response" +
-      "\"\214\001\362\206\031\207\001\n!\n\004POST\022\023/mlflow/runs/search\032\004\010" +
-      "\002\020\000\n)\n\004POST\022\033/preview/mlflow/runs/search" +
-      "\032\004\010\002\020\000\n(\n\003GET\022\033/preview/mlflow/runs/sear" +
-      "ch\032\004\010\002\020\000\020\001*\013Search Runs\022\260\001\n\rlistArtifact" +
-      "s\022\025.mlflow.ListArtifacts\032\036.mlflow.ListAr" +
-      "tifacts.Response\"h\362\206\031d\n#\n\003GET\022\026/mlflow/a" +
-      "rtifacts/list\032\004\010\002\020\000\n+\n\003GET\022\036/preview/mlf" +
-      "low/artifacts/list\032\004\010\002\020\000\020\001*\016List Artifac" +
-      "ts\022\307\001\n\020getMetricHistory\022\030.mlflow.GetMetr" +
-      "icHistory\032!.mlflow.GetMetricHistory.Resp" +
-      "onse\"v\362\206\031r\n(\n\003GET\022\033/mlflow/metrics/get-h" +
-      "istory\032\004\010\002\020\000\n0\n\003GET\022#/preview/mlflow/met" +
-      "rics/get-history\032\004\010\002\020\000\020\001*\022Get Metric His" +
-      "tory\022\373\001\n\027updateArtifactsLocation\022\037.mlflo" +
-      "w.UpdateArtifactsLocation\032(.mlflow.Updat" +
-      "eArtifactsLocation.Response\"\224\001\362\206\031\217\001\n3\n\003P" +
-      "UT\022&/mlflow/runs/update-artifacts-locati" +
-      "on\032\004\010\002\020\000\n;\n\003PUT\022./preview/mlflow/runs/up" +
-      "date-artifacts-location\032\004\010\002\020\000\020\001*\031Update " +
-      "Artifacts Location\022\236\001\n\010logBatch\022\020.mlflow" +
-      ".LogBatch\032\031.mlflow.LogBatch.Response\"e\362\206" +
-      "\031a\n$\n\004POST\022\026/mlflow/runs/log-batch\032\004\010\002\020\000" +
-      "\n,\n\004POST\022\036/preview/mlflow/runs/log-batch" +
-      "\032\004\010\002\020\000\020\001*\tLog Batch\022\236\001\n\010logModel\022\020.mlflo" +
-      "w.LogModel\032\031.mlflow.LogModel.Response\"e\362" +
-      "\206\031a\n$\n\004POST\022\026/mlflow/runs/log-model\032\004\010\002\020" +
-      "\000\n,\n\004POST\022\036/preview/mlflow/runs/log-mode" +
-      "l\032\004\010\002\020\000\020\001*\tLog Model\022\254\001\n\010vcsRegex\022\023.mlfl" +
-      "ow.GetVcsRegex\032\034.mlflow.GetVcsRegex.Resp" +
-      "onse\"m\362\206\031i\n&\n\003GET\022\031/mlflow/private_vcs/r" +
-      "egex\032\004\010\002\020\000\n&\n\003GET\022\031/mlflow/private_vcs/r" +
-      "egex\032\004\010\002\020\000\020\001*\025Get Private VCS Regex\022\241\001\n\006" +
-      "vcsUrl\022\021.mlflow.GetVcsUrl\032\032.mlflow.GetVc" +
-      "sUrl.Response\"h\362\206\031d\n$\n\003GET\022\027/mlflow/priv" +
-      "ate_vcs/url\032\004\010\002\020\000\n$\n\003GET\022\027/mlflow/privat" +
-      "e_vcs/url\032\004\010\002\020\000\020\001*\024Get Private VCS UrlsB" +
-      "\036\n\024org.mlflow.api.proto\220\001\001\342?\002\020\001"
+      "/update\032\004\010\002\020\000\020\001*\021Update Experiment\022\234\001\n\tc" +
+      "reateRun\022\021.mlflow.CreateRun\032\032.mlflow.Cre" +
+      "ateRun.Response\"`\362\206\031\\\n!\n\004POST\022\023/mlflow/r" +
+      "uns/create\032\004\010\002\020\000\n)\n\004POST\022\033/preview/mlflo" +
+      "w/runs/create\032\004\010\002\020\000\020\001*\nCreate Run\022\234\001\n\tup" +
+      "dateRun\022\021.mlflow.UpdateRun\032\032.mlflow.Upda" +
+      "teRun.Response\"`\362\206\031\\\n!\n\004POST\022\023/mlflow/ru" +
+      "ns/update\032\004\010\002\020\000\n)\n\004POST\022\033/preview/mlflow" +
+      "/runs/update\032\004\010\002\020\000\020\001*\nUpdate Run\022\234\001\n\tdel" +
+      "eteRun\022\021.mlflow.DeleteRun\032\032.mlflow.Delet" +
+      "eRun.Response\"`\362\206\031\\\n!\n\004POST\022\023/mlflow/run" +
+      "s/delete\032\004\010\002\020\000\n)\n\004POST\022\033/preview/mlflow/" +
+      "runs/delete\032\004\010\002\020\000\020\001*\nDelete Run\022\242\001\n\nrest" +
+      "oreRun\022\022.mlflow.RestoreRun\032\033.mlflow.Rest" +
+      "oreRun.Response\"c\362\206\031_\n\"\n\004POST\022\024/mlflow/r" +
+      "uns/restore\032\004\010\002\020\000\n*\n\004POST\022\034/preview/mlfl" +
+      "ow/runs/restore\032\004\010\002\020\000\020\001*\013Restore Run\022\244\001\n" +
+      "\tlogMetric\022\021.mlflow.LogMetric\032\032.mlflow.L" +
+      "ogMetric.Response\"h\362\206\031d\n%\n\004POST\022\027/mlflow" +
+      "/runs/log-metric\032\004\010\002\020\000\n-\n\004POST\022\037/preview" +
+      "/mlflow/runs/log-metric\032\004\010\002\020\000\020\001*\nLog Met" +
+      "ric\022\246\001\n\010logParam\022\020.mlflow.LogParam\032\031.mlf" +
+      "low.LogParam.Response\"m\362\206\031i\n(\n\004POST\022\032/ml" +
+      "flow/runs/log-parameter\032\004\010\002\020\000\n0\n\004POST\022\"/" +
+      "preview/mlflow/runs/log-parameter\032\004\010\002\020\000\020" +
+      "\001*\tLog Param\022\341\001\n\020setExperimentTag\022\030.mlfl" +
+      "ow.SetExperimentTag\032!.mlflow.SetExperime" +
+      "ntTag.Response\"\217\001\362\206\031\212\001\n4\n\004POST\022&/mlflow/" +
+      "experiments/set-experiment-tag\032\004\010\002\020\000\n<\n\004" +
+      "POST\022./preview/mlflow/experiments/set-ex" +
+      "periment-tag\032\004\010\002\020\000\020\001*\022Set Experiment Tag" +
+      "\022\222\001\n\006setTag\022\016.mlflow.SetTag\032\027.mlflow.Set" +
+      "Tag.Response\"_\362\206\031[\n\"\n\004POST\022\024/mlflow/runs" +
+      "/set-tag\032\004\010\002\020\000\n*\n\004POST\022\034/preview/mlflow/" +
+      "runs/set-tag\032\004\010\002\020\000\020\001*\007Set Tag\022\244\001\n\tdelete" +
+      "Tag\022\021.mlflow.DeleteTag\032\032.mlflow.DeleteTa" +
+      "g.Response\"h\362\206\031d\n%\n\004POST\022\027/mlflow/runs/d" +
+      "elete-tag\032\004\010\002\020\000\n-\n\004POST\022\037/preview/mlflow" +
+      "/runs/delete-tag\032\004\010\002\020\000\020\001*\nDelete Tag\022\210\001\n" +
+      "\006getRun\022\016.mlflow.GetRun\032\027.mlflow.GetRun." +
+      "Response\"U\362\206\031Q\n\035\n\003GET\022\020/mlflow/runs/get\032" +
+      "\004\010\002\020\000\n%\n\003GET\022\030/preview/mlflow/runs/get\032\004" +
+      "\010\002\020\000\020\001*\007Get Run\022\261\001\n\016listAllColumns\022\026.mlf" +
+      "low.ListAllColumns\032\037.mlflow.ListAllColum" +
+      "ns.Response\"f\362\206\031b\n!\n\003GET\022\024/mlflow/column" +
+      "s/list\032\004\010\002\020\000\n)\n\003GET\022\034/preview/mlflow/col" +
+      "umns/list\032\004\010\002\020\000\020\001*\020List all columns\022\314\001\n\n" +
+      "searchRuns\022\022.mlflow.SearchRuns\032\033.mlflow." +
+      "SearchRuns.Response\"\214\001\362\206\031\207\001\n!\n\004POST\022\023/ml" +
+      "flow/runs/search\032\004\010\002\020\000\n)\n\004POST\022\033/preview" +
+      "/mlflow/runs/search\032\004\010\002\020\000\n(\n\003GET\022\033/previ" +
+      "ew/mlflow/runs/search\032\004\010\002\020\000\020\001*\013Search Ru" +
+      "ns\022\260\001\n\rlistArtifacts\022\025.mlflow.ListArtifa" +
+      "cts\032\036.mlflow.ListArtifacts.Response\"h\362\206\031" +
+      "d\n#\n\003GET\022\026/mlflow/artifacts/list\032\004\010\002\020\000\n+" +
+      "\n\003GET\022\036/preview/mlflow/artifacts/list\032\004\010" +
+      "\002\020\000\020\001*\016List Artifacts\022\307\001\n\020getMetricHisto" +
+      "ry\022\030.mlflow.GetMetricHistory\032!.mlflow.Ge" +
+      "tMetricHistory.Response\"v\362\206\031r\n(\n\003GET\022\033/m" +
+      "lflow/metrics/get-history\032\004\010\002\020\000\n0\n\003GET\022#" +
+      "/preview/mlflow/metrics/get-history\032\004\010\002\020" +
+      "\000\020\001*\022Get Metric History\022\373\001\n\027updateArtifa" +
+      "ctsLocation\022\037.mlflow.UpdateArtifactsLoca" +
+      "tion\032(.mlflow.UpdateArtifactsLocation.Re" +
+      "sponse\"\224\001\362\206\031\217\001\n3\n\003PUT\022&/mlflow/runs/upda" +
+      "te-artifacts-location\032\004\010\002\020\000\n;\n\003PUT\022./pre" +
+      "view/mlflow/runs/update-artifacts-locati" +
+      "on\032\004\010\002\020\000\020\001*\031Update Artifacts Location\022\236\001" +
+      "\n\010logBatch\022\020.mlflow.LogBatch\032\031.mlflow.Lo" +
+      "gBatch.Response\"e\362\206\031a\n$\n\004POST\022\026/mlflow/r" +
+      "uns/log-batch\032\004\010\002\020\000\n,\n\004POST\022\036/preview/ml" +
+      "flow/runs/log-batch\032\004\010\002\020\000\020\001*\tLog Batch\022\236" +
+      "\001\n\010logModel\022\020.mlflow.LogModel\032\031.mlflow.L" +
+      "ogModel.Response\"e\362\206\031a\n$\n\004POST\022\026/mlflow/" +
+      "runs/log-model\032\004\010\002\020\000\n,\n\004POST\022\036/preview/m" +
+      "lflow/runs/log-model\032\004\010\002\020\000\020\001*\tLog Model\022" +
+      "\254\001\n\010vcsRegex\022\023.mlflow.GetVcsRegex\032\034.mlfl" +
+      "ow.GetVcsRegex.Response\"m\362\206\031i\n&\n\003GET\022\031/m" +
+      "lflow/private_vcs/regex\032\004\010\002\020\000\n&\n\003GET\022\031/m" +
+      "lflow/private_vcs/regex\032\004\010\002\020\000\020\001*\025Get Pri" +
+      "vate VCS Regex\022\241\001\n\006vcsUrl\022\021.mlflow.GetVc" +
+      "sUrl\032\032.mlflow.GetVcsUrl.Response\"h\362\206\031d\n$" +
+      "\n\003GET\022\027/mlflow/private_vcs/url\032\004\010\002\020\000\n$\n\003" +
+      "GET\022\027/mlflow/private_vcs/url\032\004\010\002\020\000\020\001*\024Ge" +
+      "t Private VCS UrlsB\036\n\024org.mlflow.api.pro" +
+      "to\220\001\001\342?\002\020\001"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -54454,7 +54342,7 @@ public final class Service {
     internal_static_mlflow_ColumnToWhitelist_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_mlflow_ColumnToWhitelist_descriptor,
-        new java.lang.String[] { "AllColumns", "Columns", });
+        new java.lang.String[] { "Columns", });
     internal_static_mlflow_SearchRuns_descriptor =
       getDescriptor().getMessageTypes().get(26);
     internal_static_mlflow_SearchRuns_fieldAccessorTable = new

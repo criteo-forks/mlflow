@@ -1002,8 +1002,7 @@ message ListAllColumns {
 }
 
 message ColumnToWhitelist {
-  required bool all_columns = 1;
-  repeated string columns = 2;
+  repeated string columns = 1;
 }
 
 message SearchRuns {
@@ -1040,7 +1039,7 @@ message SearchRuns {
 
   optional string page_token = 7;
 
-  required ColumnToWhitelist columns_to_whitelist = 8;
+  optional ColumnToWhitelist columns_to_whitelist = 8;
 
   message Response {
     // Runs that match the search criteria.

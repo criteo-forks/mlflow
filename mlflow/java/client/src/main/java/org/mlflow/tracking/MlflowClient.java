@@ -277,15 +277,11 @@ public class MlflowClient implements Serializable {
       builder.setPageToken(pageToken);
     }
 
-    ColumnToWhitelist.Builder columnsBuilder = ColumnToWhitelist.newBuilder();
     if (columnsToWhiteList != null) {
-      columnsBuilder = columnsBuilder.setAllColumns(false)
-      .addAllColumns(columnsToWhiteList);
-    } else {
-      columnsBuilder = columnsBuilder.setAllColumns(true);
+      builder = builder.setColumnsToWhitelist(
+        ColumnToWhitelist.newBuilder().addAllColumns(columnsToWhiteList)
+      );
     }
-
-    builder = builder.setColumnsToWhitelist(columnsBuilder);
 
     SearchRuns request = builder.build();
     String ijson = mapper.toJson(request);

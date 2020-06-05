@@ -268,8 +268,25 @@ class TestRestStore(object):
             expected_message = SearchRuns(experiment_ids=["0", "1"], filter="params.p1 = 'a'",
                                           run_view_type=ViewType.to_proto(ViewType.ACTIVE_ONLY),
                                           max_results=10, order_by=["a"], page_token="12345abcde",
-                                          columns_to_whitelist=ColumnToWhitelist(all_columns=True,
-                                                                                 columns=None))
+                                          columns_to_whitelist=None)
+            self._verify_requests(mock_http, creds,
+                                  "runs/search", "POST",
+                                  message_to_json(expected_message),
+                                  generate_creds)
+            assert result.token == "67890fghij"
+
+        with mock.patch('mlflow.utils.rest_utils.http_request') as mock_http:
+            response = mock.MagicMock
+            response.text = '{"runs": ["1a", "2b", "3c"], "next_page_token": "67890fghij"}'
+            mock_http.return_value = response
+            result = store.search_runs(["0", "1"], "params.p1 = 'a'", ViewType.ACTIVE_ONLY,
+                                       max_results=10, order_by=["a"], page_token="12345abcde",
+                                       columns_to_whitelist=['params.p1', 'tags.t3'])
+
+            expected_message = SearchRuns(experiment_ids=["0", "1"], filter="params.p1 = 'a'",
+                                          run_view_type=ViewType.to_proto(ViewType.ACTIVE_ONLY),
+                                          max_results=10, order_by=["a"], page_token="12345abcde",
+                                          columns_to_whitelist=ColumnToWhitelist(columns=['params.p1', 'tags.t3']))
             self._verify_requests(mock_http, creds,
                                   "runs/search", "POST",
                                   message_to_json(expected_message),

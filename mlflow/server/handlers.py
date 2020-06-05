@@ -404,7 +404,7 @@ def _search_runs():
     order_by = request_message.order_by
     page_token = request_message.page_token
     columns_to_whitelist = None
-    if not request_message.columns_to_whitelist.all_columns:
+    if not request_message.columns_to_whitelist:
         columns_to_whitelist = request_message.columns_to_whitelist.columns
     run_entities = _get_tracking_store().search_runs(experiment_ids, filter_string, run_view_type,
                                                      max_results, order_by, page_token,
