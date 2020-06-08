@@ -664,16 +664,16 @@ class SqlAlchemyStore(AbstractStore):
                 query = query.outerjoin(j)
 
             offset = SearchUtils.parse_start_offset_from_page_token(page_token)
-            queried_runs = query.distinct() \
+            query_runs = query.distinct() \
                 .options(sqlalchemy.orm.noload('*')) \
                 .filter(
                 SqlRun.experiment_id.in_(experiment_ids),
                 SqlRun.lifecycle_stage.in_(stages),
                 *_get_attributes_filtering_clauses(parsed_filters)) \
                 .order_by(*parsed_orderby) \
-                .offset(offset).limit(max_results).all()
+                .offset(offset).limit(max_results)
 
-            add_metrics_tags_params(queried_runs, session, columns_to_whitelist)
+            queried_runs = add_metrics_tags_params(query_runs, session, columns_to_whitelist)
 
             runs = [run.to_mlflow_entity() for run in queried_runs]
             next_page_token = compute_next_token(len(runs))
@@ -861,7 +861,7 @@ def _get_orderby_clauses(order_by_list, session):
     return clauses, ordering_joins
 
 
-def add_metrics_tags_params(queried_runs, session, columns_to_whitelist):
+def add_metrics_tags_params(query_runs, session, columns_to_whitelist):
     objects = {
         'params': SqlParam,
         'metrics': SqlLatestMetric,
@@ -885,14 +885,17 @@ def add_metrics_tags_params(queried_runs, session, columns_to_whitelist):
             queries[column_type] = queries[column_type].filter(
                 objects[column_type].key.in_(filters[column_type]))
 
+    queried_runs = query_runs.all()
+    query_run_ids = query_runs.from_self().options(sqlalchemy.orm.load_only('run_uuid')).subquery()
     for type_, object_ in objects.items():
-        selectallin(queried_runs, queries[type_], object_.run_uuid, attr_name[type_])
+        selectallin(queried_runs, query_run_ids, queries[type_], object_.run_uuid, attr_name[type_])
+    return queried_runs
 
 
-def selectallin(runs: List[SqlRun], query: sqlalchemy.orm.query.Query, attribute,
-                attr_name: str) -> None:
-    run_ids = [run.run_uuid for run in runs]
-    values = sorted(query.filter(attribute.in_(run_ids)).all(), key=operator.attrgetter('run_uuid'))
+def selectallin(runs: List[SqlRun], query_run_ids: sqlalchemy.sql.expression.Alias,
+                query: sqlalchemy.orm.query.Query, attribute, attr_name: str) -> None:
+    values = sorted(query.filter(attribute.in_(query_run_ids)).all(),
+                    key=operator.attrgetter('run_uuid'))
     values_grouped_by = {run_id: list(vals) for run_id, vals in itertools.groupby(
         values, key=operator.attrgetter('run_uuid'))}
     for run in runs:
