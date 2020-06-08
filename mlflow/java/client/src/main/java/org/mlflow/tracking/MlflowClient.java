@@ -279,7 +279,7 @@ public class MlflowClient implements Serializable {
 
     if (columnsToWhiteList != null) {
       builder = builder.setColumnsToWhitelist(
-        ColumnToWhitelist.newBuilder().addAllColumns(columnsToWhiteList)
+        ColumnsToWhitelist.newBuilder().addAllColumns(columnsToWhiteList)
       );
     }
 

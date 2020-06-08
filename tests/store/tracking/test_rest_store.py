@@ -13,7 +13,7 @@ from mlflow.models import Model
 from mlflow.protos.service_pb2 import CreateRun, DeleteExperiment, DeleteRun, LogBatch, \
     LogMetric, LogParam, RestoreExperiment, RestoreRun, RunTag as ProtoRunTag, SearchRuns, \
     SetTag, DeleteTag, SetExperimentTag, GetExperimentByName, ListExperiments, LogModel, \
-    ColumnToWhitelist
+    ColumnsToWhitelist
 from mlflow.protos.databricks_pb2 import RESOURCE_DOES_NOT_EXIST, ENDPOINT_NOT_FOUND,\
     REQUEST_LIMIT_EXCEEDED, INTERNAL_ERROR, ErrorCode
 from mlflow.store.tracking.rest_store import RestStore, DatabricksRestStore
@@ -286,7 +286,7 @@ class TestRestStore(object):
             expected_message = SearchRuns(experiment_ids=["0", "1"], filter="params.p1 = 'a'",
                                           run_view_type=ViewType.to_proto(ViewType.ACTIVE_ONLY),
                                           max_results=10, order_by=["a"], page_token="12345abcde",
-                                          columns_to_whitelist=ColumnToWhitelist(
+                                          columns_to_whitelist=ColumnsToWhitelist(
                                               columns=['params.p1', 'tags.t3']))
             self._verify_requests(mock_http, creds,
                                   "runs/search", "POST",
