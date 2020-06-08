@@ -178,8 +178,9 @@ def test_search_run_columns_filtering(mock_get_request_message, mock_tracking_st
     Search Runs default view type is filled in as ViewType.ACTIVE_ONLY
     """
     columns = ['params.p_a', 'metrics.m_a']
+    ctw = ColumnsToWhitelist(columns)
     mock_get_request_message.return_value = SearchRuns(experiment_ids=["0"],
-                                                       columns_to_whitelist=ColumnsToWhitelist(columns))
+                                                       columns_to_whitelist=ctw)
     mock_tracking_store.search_runs.return_value = PagedList([], None)
     _search_runs()
     args, _ = mock_tracking_store.search_runs.call_args
