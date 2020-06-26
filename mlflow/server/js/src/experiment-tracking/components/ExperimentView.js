@@ -332,18 +332,21 @@ export class ExperimentView extends Component {
     );
   }
 
-  handleColumnSelectionCheck = (categorizedUncheckedKeys) => {
+  handleColumnSelectionCheck = (categorizedCheckedKeys) => {
     this.setState({
       persistedState: new ExperimentViewPersistedState({
         ...this.state.persistedState,
-        categorizedUncheckedKeys,
+        categorizedCheckedKeys,
       }).toJSON(),
     });
   };
 
   getFilteredKeys(keyList, columnType) {
-    const { categorizedUncheckedKeys } = this.state.persistedState;
-    return _.difference(keyList, categorizedUncheckedKeys[columnType]);
+    const { categorizedCheckedKeys } = this.state.persistedState;
+    if (categorizedCheckedKeys === null) {
+      return keyList;
+    }
+    return _.intersection(keyList, categorizedCheckedKeys[columnType]);
   }
 
   render() {
@@ -361,7 +364,7 @@ export class ExperimentView extends Component {
     } = this.props;
     const { experiment_id, name, artifact_location } = experiment;
     const { persistedState } = this.state;
-    const { unbaggedParams, unbaggedMetrics, categorizedUncheckedKeys } = persistedState;
+    const { unbaggedParams, unbaggedMetrics, categorizedCheckedKeys } = persistedState;
 
     const filteredParamKeys = this.getFilteredKeys(paramKeyList, ColumnTypes.PARAMS);
     const filteredMetricKeys = this.getFilteredKeys(metricKeyList, ColumnTypes.METRICS);
@@ -503,8 +506,8 @@ export class ExperimentView extends Component {
               <RunsTableColumnSelectionDropdown
                 paramKeyList={paramKeyList}
                 metricKeyList={metricKeyList}
-                visibleTagKeyList={filteredVisibleTagKeyList}
-                categorizedUncheckedKeys={categorizedUncheckedKeys}
+                visibleTagKeyList={tagKeyList}
+                categorizedCheckedKeys={categorizedCheckedKeys}
                 onCheck={this.handleColumnSelectionCheck}
               />
             </span>
@@ -538,7 +541,7 @@ export class ExperimentView extends Component {
               paramKeyList={filteredParamKeys}
               metricKeyList={filteredMetricKeys}
               visibleTagKeyList={filteredVisibleTagKeyList}
-              categorizedUncheckedKeys={categorizedUncheckedKeys}
+              categorizedCheckedKeys={categorizedCheckedKeys}
               isAllChecked={this.isAllChecked()}
               onSortBy={this.onSortBy}
               onFilter={this.onFilter}
@@ -564,7 +567,7 @@ export class ExperimentView extends Component {
               paramsList={this.props.paramsList}
               metricsList={this.props.metricsList}
               tagsList={this.props.tagsList}
-              categorizedUncheckedKeys={categorizedUncheckedKeys}
+              categorizedCheckedKeys={categorizedCheckedKeys}
               onCheckAll={this.onCheckAll}
               isAllChecked={this.isAllChecked()}
               onSortBy={this.onSortBy}
@@ -763,6 +766,12 @@ export class ExperimentView extends Component {
     // attributes to their default values.
     const newPersistedState = new ExperimentViewPersistedState({
       showMultiColumns: this.state.persistedState.showMultiColumns,
+      categorizedCheckedKeys: {
+        [ColumnTypes.ATTRIBUTES]: Object.values(ExperimentViewUtil.AttributeColumnLabels),
+        [ColumnTypes.PARAMS]: this.props.paramKeyList,
+        [ColumnTypes.METRICS]: this.props.metricKeyList,
+        [ColumnTypes.TAGS]: this.props.tagKeyList,
+      },
     });
     this.setState({ persistedState: newPersistedState.toJSON() }, () => {
       this.snapshotComponentState();

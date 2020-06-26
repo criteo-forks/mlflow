@@ -16,6 +16,7 @@
  */
 import Immutable from 'immutable';
 import { ColumnTypes } from '../constants';
+import ExperimentViewUtil from '../components/ExperimentViewUtil';
 
 /**
  * This class wraps attributes of the ExperimentPage component's state that should be
@@ -56,13 +57,8 @@ export const ExperimentViewPersistedState = Immutable.Record(
     // shouldn't change the ordering of columns that have already been split out)
     unbaggedMetrics: [],
     unbaggedParams: [],
-    // Unchecked keys in the columns dropdown
-    categorizedUncheckedKeys: {
-      [ColumnTypes.ATTRIBUTES]: [],
-      [ColumnTypes.PARAMS]: [],
-      [ColumnTypes.METRICS]: [],
-      [ColumnTypes.TAGS]: [],
-    },
+    // Checked keys in the columns dropdown. default null. (all columns checked)
+    categorizedCheckedKeys: null,
   },
   'ExperimentViewPersistedState',
 );

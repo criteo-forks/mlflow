@@ -186,7 +186,7 @@ export default class ExperimentViewUtil {
   /**
    * Returns header-row table cells for columns containing run metadata.
    */
-  static getRunMetadataHeaderCells(onSortBy, curOrderByKey, curOrderByAsc, cellType, excludedCols) {
+  static getRunMetadataHeaderCells(onSortBy, curOrderByKey, curOrderByAsc, cellType, includedCols) {
     const CellComponent = `${cellType}`;
     const getHeaderCell = (key, text, canonicalSortKey) => {
       const sortIcon = ExperimentViewUtil.getSortIcon(
@@ -211,7 +211,7 @@ export default class ExperimentViewUtil {
         </CellComponent>
       );
     };
-    const excludedColsSet = new Set(excludedCols);
+    const includedColsSet = new Set(includedCols);
     return [
       {
         key: 'status',
@@ -248,7 +248,7 @@ export default class ExperimentViewUtil {
         canonicalSortKey: null,
       },
     ]
-      .filter((column) => !excludedColsSet.has(column.displayName))
+      .filter((column) => includedColsSet.has(column.displayName) || column.key === 'status')
       .map((h) => getHeaderCell(h.key, <span>{h.displayName}</span>, h.canonicalSortKey));
   }
 

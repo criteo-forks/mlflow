@@ -12,7 +12,7 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
     metricKeyList: PropTypes.array,
     visibleTagKeyList: PropTypes.array,
     onCheck: PropTypes.func,
-    categorizedUncheckedKeys: PropTypes.object.isRequired,
+    categorizedCheckedKeys: PropTypes.object.isRequired,
   };
 
   static defaultProps = {
@@ -29,7 +29,7 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
     console.log('checkedKeys', checkedKeys);
     const { onCheck } = this.props;
     if (onCheck) {
-      onCheck(getCategorizedUncheckedKeys(checkedKeys, allKeys));
+      onCheck(getCategorizedCheckedKeys(checkedKeys));
     }
   };
 
@@ -81,19 +81,19 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
   }
 
   getCheckedKeys() {
-    const { paramKeyList, metricKeyList, visibleTagKeyList, categorizedUncheckedKeys } = this.props;
+    const { paramKeyList, metricKeyList, visibleTagKeyList, categorizedCheckedKeys } = this.props;
     return [
-      ..._.difference(
+      ..._.intersection(
         Object.values(ExperimentViewUtil.AttributeColumnLabels),
-        categorizedUncheckedKeys[ColumnTypes.ATTRIBUTES],
+        categorizedCheckedKeys[ColumnTypes.ATTRIBUTES],
       ).map((key) => `${ColumnTypes.ATTRIBUTES}-${key}`),
-      ..._.difference(paramKeyList, categorizedUncheckedKeys[ColumnTypes.PARAMS]).map(
+      ..._.intersection(paramKeyList, categorizedCheckedKeys[ColumnTypes.PARAMS]).map(
         (key) => `${ColumnTypes.PARAMS}-${key}`,
       ),
-      ..._.difference(metricKeyList, categorizedUncheckedKeys[ColumnTypes.METRICS]).map(
+      ..._.intersection(metricKeyList, categorizedCheckedKeys[ColumnTypes.METRICS]).map(
         (key) => `${ColumnTypes.METRICS}-${key}`,
       ),
-      ..._.difference(visibleTagKeyList, categorizedUncheckedKeys[ColumnTypes.TAGS]).map(
+      ..._.intersection(visibleTagKeyList, categorizedCheckedKeys[ColumnTypes.TAGS]).map(
         (key) => `${ColumnTypes.TAGS}-${key}`,
       ),
     ];
@@ -135,20 +135,23 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
   }
 }
 
-function getCategorizedUncheckedKeys(checkedKeys, allKeys) {
-  const uncheckedKeys = _.difference(allKeys, checkedKeys);
+function getCategorizedCheckedKeys(checkedKeys) {
   const result = {
     [ColumnTypes.ATTRIBUTES]: [],
     [ColumnTypes.PARAMS]: [],
     [ColumnTypes.METRICS]: [],
     [ColumnTypes.TAGS]: [],
   };
-  uncheckedKeys.forEach((key) => {
+  checkedKeys.forEach((key) => {
     // split on first instance of '-' in case there are keys with '-'
     const [columnType, rawKey] = key.split(/-(.+)/);
     if (rawKey) {
       result[columnType].push(rawKey);
-    } else if (columnType !== ColumnTypes.PARAMS && columnType !== ColumnTypes.METRICS) {
+    } else if (
+      columnType !== ColumnTypes.PARAMS &&
+      columnType !== ColumnTypes.METRICS &&
+      columnType !== ColumnTypes.TAGS
+    ) {
       result[ColumnTypes.ATTRIBUTES].push(columnType);
     }
   });
