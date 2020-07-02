@@ -12,7 +12,7 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
     metricKeyList: PropTypes.array,
     visibleTagKeyList: PropTypes.array,
     onCheck: PropTypes.func,
-    categorizedCheckedKeys: PropTypes.object.isRequired,
+    categorizedCheckedKeys: PropTypes.object,
   };
 
   static defaultProps = {
@@ -82,21 +82,28 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
 
   getCheckedKeys() {
     const { paramKeyList, metricKeyList, visibleTagKeyList, categorizedCheckedKeys } = this.props;
-    return [
-      ..._.intersection(
-        Object.values(ExperimentViewUtil.AttributeColumnLabels),
-        categorizedCheckedKeys[ColumnTypes.ATTRIBUTES],
-      ).map((key) => `${ColumnTypes.ATTRIBUTES}-${key}`),
-      ..._.intersection(paramKeyList, categorizedCheckedKeys[ColumnTypes.PARAMS]).map(
-        (key) => `${ColumnTypes.PARAMS}-${key}`,
-      ),
-      ..._.intersection(metricKeyList, categorizedCheckedKeys[ColumnTypes.METRICS]).map(
-        (key) => `${ColumnTypes.METRICS}-${key}`,
-      ),
-      ..._.intersection(visibleTagKeyList, categorizedCheckedKeys[ColumnTypes.TAGS]).map(
-        (key) => `${ColumnTypes.TAGS}-${key}`,
-      ),
-    ];
+    if (categorizedCheckedKeys !== undefined) {
+      return [
+        ..._.intersection(
+          Object.values(ExperimentViewUtil.AttributeColumnLabels),
+          categorizedCheckedKeys[ColumnTypes.ATTRIBUTES],
+        ).map((key) => `${ColumnTypes.ATTRIBUTES}-${key}`),
+        ..._.intersection(paramKeyList, categorizedCheckedKeys[ColumnTypes.PARAMS]).map(
+          (key) => `${ColumnTypes.PARAMS}-${key}`,
+        ),
+        ..._.intersection(metricKeyList, categorizedCheckedKeys[ColumnTypes.METRICS]).map(
+          (key) => `${ColumnTypes.METRICS}-${key}`,
+        ),
+        ..._.intersection(visibleTagKeyList, categorizedCheckedKeys[ColumnTypes.TAGS]).map(
+          (key) => `${ColumnTypes.TAGS}-${key}`,
+        ),
+      ];
+    } else {
+      return Object.values(ExperimentViewUtil.AttributeColumnLabels).map((key) => `${ColumnTypes.ATTRIBUTES}-${key}`
+      ).concat(paramKeyList.map((key) => `${ColumnTypes.PARAMS}-${key}`),
+        metricKeyList.map((key) => `${ColumnTypes.METRICS}-${key}`),
+        visibleTagKeyList.map((key) => `${ColumnTypes.TAGS}-${key}`));
+    }
   }
 
   handleSearchInputEscapeKeyPress = () => {

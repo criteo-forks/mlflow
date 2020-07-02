@@ -61,7 +61,7 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
     handleLoadMoreRuns: PropTypes.func.isRequired,
     loadingMore: PropTypes.bool.isRequired,
     isLoading: PropTypes.bool.isRequired,
-    categorizedCheckedKeys: PropTypes.object.isRequired,
+    categorizedCheckedKeys: PropTypes.object,
   };
 
   static defaultColDef = {
@@ -194,7 +194,7 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
           },
           filter: false,
         },
-      ].filter((c) => categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].includes(c.headerName)),
+      ].filter((c) => categorizedCheckedKeys === undefined || categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].includes(c.headerName)),
       {
         headerName: 'Parameters',
         children: paramKeyList.map((paramKey, i) => {

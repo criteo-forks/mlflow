@@ -96,16 +96,20 @@ export const restoreRunApi = (runUuid, id = getUUID()) => {
 };
 
 export const SEARCH_RUNS_API = 'SEARCH_RUNS_API';
-export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, id = getUUID()) => {
+export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, columns_to_whitelist, id = getUUID()) => {
+  var data = {
+    experiment_ids: experimentIds,
+    filter: filter,
+    run_view_type: runViewType,
+    max_results: SEARCH_MAX_RESULTS,
+    order_by: orderBy
+  };
+  if (columns_to_whitelist !== null) {
+    data[columns_to_whitelist] = { columns: columns_to_whitelist }
+  }
   return {
     type: SEARCH_RUNS_API,
-    payload: wrapDeferred(MlflowService.searchRuns, {
-      experiment_ids: experimentIds,
-      filter: filter,
-      run_view_type: runViewType,
-      max_results: SEARCH_MAX_RESULTS,
-      order_by: orderBy,
-    }),
+    payload: wrapDeferred(MlflowService.searchRuns, data),
     meta: { id: id },
   };
 };

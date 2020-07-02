@@ -53,7 +53,7 @@ export class ExperimentPage extends Component {
       console.error(e);
     });
     this.props
-      .searchRunsApi([experimentId], searchInput, viewType, orderBy, this.searchRunsRequestId)
+      .searchRunsApi([experimentId], searchInput, viewType, orderBy, null, this.searchRunsRequestId)
       .then(this.updateNextPageToken)
       .catch((e) => {
         Utils.logErrorAndNotifyUser(e);
@@ -161,6 +161,7 @@ export class ExperimentPage extends Component {
     lifecycleFilterInput,
     orderByKey,
     orderByAsc,
+    columnsToWhitelist
   ) => {
     this.setState({
       persistedState: new ExperimentPagePersistedState({
@@ -180,6 +181,7 @@ export class ExperimentPage extends Component {
         searchInput,
         lifecycleFilterToRunViewType(lifecycleFilterInput),
         orderBy,
+        columnsToWhitelist,
         this.searchRunsRequestId,
       )
       .then(this.updateNextPageToken)
