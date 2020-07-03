@@ -29,6 +29,7 @@ export class ExperimentPage extends Component {
         searchInput: urlState.search === undefined ? '' : urlState.search,
         orderByKey: urlState.orderByKey === undefined ? null : urlState.orderByKey,
         orderByAsc: urlState.orderByAsc === undefined ? true : urlState.orderByAsc === 'true',
+        columnsToWhitelist: null,
       },
       nextPageToken: null,
       loadingMore: false,
@@ -45,7 +46,7 @@ export class ExperimentPage extends Component {
   loadData() {
     const { persistedState, lifecycleFilter } = this.state;
     const { experimentId } = this.props;
-    const { orderByKey, orderByAsc, searchInput } = persistedState;
+    const { orderByKey, orderByAsc, searchInput, columnsToWhitelist } = persistedState;
     const orderBy = ExperimentPage.getOrderByExpr(orderByKey, orderByAsc);
     const viewType = lifecycleFilterToRunViewType(lifecycleFilter);
 
@@ -53,7 +54,7 @@ export class ExperimentPage extends Component {
       console.error(e);
     });
     this.props
-      .searchRunsApi([experimentId], searchInput, viewType, orderBy, null, this.searchRunsRequestId)
+      .searchRunsApi([experimentId], searchInput, viewType, orderBy, columnsToWhitelist, this.searchRunsRequestId)
       .then(this.updateNextPageToken)
       .catch((e) => {
         Utils.logErrorAndNotifyUser(e);
@@ -85,7 +86,7 @@ export class ExperimentPage extends Component {
   handleLoadMoreRuns = () => {
     const { experimentId } = this.props;
     const { persistedState, lifecycleFilter, nextPageToken } = this.state;
-    const { orderByKey, orderByAsc, searchInput } = persistedState;
+    const { orderByKey, orderByAsc, searchInput, columnsToWhitelist } = persistedState;
     const orderBy = ExperimentPage.getOrderByExpr(orderByKey, orderByAsc);
     const viewType = lifecycleFilterToRunViewType(lifecycleFilter);
     this.setState({ loadingMore: true });
@@ -95,6 +96,7 @@ export class ExperimentPage extends Component {
         searchInput,
         viewType,
         orderBy,
+        columnsToWhitelist,
         nextPageToken,
         this.loadMoreRunsRequestId,
       )
@@ -170,6 +172,7 @@ export class ExperimentPage extends Component {
         searchInput,
         orderByKey,
         orderByAsc,
+        columnsToWhitelist,
       }).toJSON(),
       lifecycleFilter: lifecycleFilterInput,
     });

@@ -96,7 +96,7 @@ export const restoreRunApi = (runUuid, id = getUUID()) => {
 };
 
 export const SEARCH_RUNS_API = 'SEARCH_RUNS_API';
-export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, columns_to_whitelist, id = getUUID()) => {
+export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, columnsToWhitelist, id = getUUID()) => {
   var data = {
     experiment_ids: experimentIds,
     filter: filter,
@@ -104,8 +104,11 @@ export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, colum
     max_results: SEARCH_MAX_RESULTS,
     order_by: orderBy
   };
-  if (columns_to_whitelist !== null) {
-    data[columns_to_whitelist] = { columns: columns_to_whitelist }
+  if (columnsToWhitelist !== null) {
+    data = {
+      ...data,
+      columns_to_whitelist: { columns: columnsToWhitelist }
+    };
   }
   return {
     type: SEARCH_RUNS_API,
@@ -120,20 +123,29 @@ export const loadMoreRunsApi = (
   filter,
   runViewType,
   orderBy,
+  columnsToWhitelist,
   pageToken,
-  id = getUUID(),
-) => ({
-  type: LOAD_MORE_RUNS_API,
-  payload: wrapDeferred(MlflowService.searchRuns, {
+  id = getUUID()) => {
+  var data = {
     experiment_ids: experimentIds,
     filter: filter,
     run_view_type: runViewType,
     max_results: SEARCH_MAX_RESULTS,
     order_by: orderBy,
     page_token: pageToken,
-  }),
-  meta: { id },
-});
+  }
+  if (columnsToWhitelist !== null) {
+    data = {
+      ...data,
+      columns_to_whitelist: { columns: columnsToWhitelist }
+    };
+  }
+  return {
+    type: LOAD_MORE_RUNS_API,
+    payload: wrapDeferred(MlflowService.searchRuns, data),
+    meta: { id },
+  };
+}
 
 export const LIST_ARTIFACTS_API = 'LIST_ARTIFACTS_API';
 export const listArtifactsApi = (runUuid, path, id = getUUID()) => {

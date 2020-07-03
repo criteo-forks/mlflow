@@ -15,8 +15,6 @@
  *    local storage.
  */
 import Immutable from 'immutable';
-import { ColumnTypes } from '../constants';
-import ExperimentViewUtil from '../components/ExperimentViewUtil';
 
 /**
  * This class wraps attributes of the ExperimentPage component's state that should be
@@ -35,6 +33,8 @@ export const ExperimentPagePersistedState = Immutable.Record(
     orderByKey: null,
     // Whether the order imposed by orderByKey should be ascending or descending.
     orderByAsc: false,
+    // Columns to whitelist
+    columnsToWhitelist: null,
   },
   'ExperimentPagePersistedState',
 );
@@ -57,8 +57,6 @@ export const ExperimentViewPersistedState = Immutable.Record(
     // shouldn't change the ordering of columns that have already been split out)
     unbaggedMetrics: [],
     unbaggedParams: [],
-    // Checked keys in the columns dropdown. default null. (all columns checked)
-    categorizedCheckedKeys: null,
   },
   'ExperimentViewPersistedState',
 );
