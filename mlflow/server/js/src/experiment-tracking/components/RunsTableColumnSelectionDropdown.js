@@ -99,10 +99,13 @@ export class RunsTableColumnSelectionDropdown extends React.Component {
         ),
       ];
     } else {
-      return Object.values(ExperimentViewUtil.AttributeColumnLabels).map((key) => `${ColumnTypes.ATTRIBUTES}-${key}`
-      ).concat(paramKeyList.map((key) => `${ColumnTypes.PARAMS}-${key}`),
-        metricKeyList.map((key) => `${ColumnTypes.METRICS}-${key}`),
-        visibleTagKeyList.map((key) => `${ColumnTypes.TAGS}-${key}`));
+      return Object.values(ExperimentViewUtil.AttributeColumnLabels)
+        .map((key) => `${ColumnTypes.ATTRIBUTES}-${key}`)
+        .concat(
+          paramKeyList.map((key) => `${ColumnTypes.PARAMS}-${key}`),
+          metricKeyList.map((key) => `${ColumnTypes.METRICS}-${key}`),
+          visibleTagKeyList.map((key) => `${ColumnTypes.TAGS}-${key}`),
+        );
     }
   }
 

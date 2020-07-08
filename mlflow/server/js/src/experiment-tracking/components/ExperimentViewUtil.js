@@ -175,7 +175,6 @@ export default class ExperimentViewUtil {
     );
   }
 
-
   static AttributeColumnLabels = {
     DATE: 'Start Time',
     USER: 'User',
@@ -200,9 +199,8 @@ export default class ExperimentViewUtil {
     ['tags.`mlflow.source.git.commit`', 'Version'],
   ]);
 
-
   static convertToCanonicalName(attributeName) {
-    return this.MapAttributeToCanonicalName.get(attributeName)
+    return this.MapAttributeToCanonicalName.get(attributeName);
   }
 
   static convertToAttribute(canonicalName) {
