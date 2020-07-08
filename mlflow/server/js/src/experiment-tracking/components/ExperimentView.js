@@ -349,16 +349,15 @@ export class ExperimentView extends Component {
       lifecycleFilterInput,
       orderByKey,
       orderByAsc,
-      categorizedCheckedKeys
-    }
-    )
+      categorizedCheckedKeys,
+    });
   };
 
   getCategorizedCheckedKeysFromList(columnsList) {
     if (!columnsList) {
       return undefined;
     }
-    var categorizedCheckedKey = {
+    const categorizedCheckedKey = {
       [ColumnTypes.ATTRIBUTES]: [],
       [ColumnTypes.METRICS]: [],
       [ColumnTypes.PARAMS]: [],
@@ -366,7 +365,9 @@ export class ExperimentView extends Component {
     };
     columnsList.forEach((name) => {
       if (ExperimentViewUtil.MapCanonicalNameToAttribute.has(name)) {
-        categorizedCheckedKey[ColumnTypes.ATTRIBUTES].push(ExperimentViewUtil.convertToAttribute(name));
+        categorizedCheckedKey[ColumnTypes.ATTRIBUTES].push(
+          ExperimentViewUtil.convertToAttribute(name),
+        );
       } else {
         const index = name.indexOf('.');
         categorizedCheckedKey[name.substr(0, index)].push(name.substr(index + 1));
@@ -595,33 +596,33 @@ export class ExperimentView extends Component {
           ) : isLoading ? (
             <Spinner showImmediately />
           ) : (
-                <ExperimentRunsTableCompactView
-                  onCheckbox={this.onCheckbox}
-                  runInfos={this.props.runInfos}
-                  // Bagged param and metric keys
-                  paramKeyList={filteredParamKeys}
-                  metricKeyList={filteredMetricKeys}
-                  paramsList={this.props.paramsList}
-                  metricsList={this.props.metricsList}
-                  tagsList={this.props.tagsList}
-                  categorizedCheckedKeys={categorizedCheckedKeys}
-                  onCheckAll={this.onCheckAll}
-                  isAllChecked={this.isAllChecked()}
-                  onSortBy={this.onSortBy}
-                  orderByKey={this.props.orderByKey}
-                  orderByAsc={this.props.orderByAsc}
-                  runsSelected={this.state.runsSelected}
-                  runsExpanded={this.state.persistedState.runsExpanded}
-                  onExpand={this.onExpand}
-                  unbaggedMetrics={filteredUnbaggedMetricKeys}
-                  unbaggedParams={filteredUnbaggedParamKeys}
-                  onAddBagged={this.addBagged}
-                  onRemoveBagged={this.removeBagged}
-                  nextPageToken={nextPageToken}
-                  handleLoadMoreRuns={handleLoadMoreRuns}
-                  loadingMore={loadingMore}
-                />
-              )}
+            <ExperimentRunsTableCompactView
+              onCheckbox={this.onCheckbox}
+              runInfos={this.props.runInfos}
+              // Bagged param and metric keys
+              paramKeyList={filteredParamKeys}
+              metricKeyList={filteredMetricKeys}
+              paramsList={this.props.paramsList}
+              metricsList={this.props.metricsList}
+              tagsList={this.props.tagsList}
+              categorizedCheckedKeys={categorizedCheckedKeys}
+              onCheckAll={this.onCheckAll}
+              isAllChecked={this.isAllChecked()}
+              onSortBy={this.onSortBy}
+              orderByKey={this.props.orderByKey}
+              orderByAsc={this.props.orderByAsc}
+              runsSelected={this.state.runsSelected}
+              runsExpanded={this.state.persistedState.runsExpanded}
+              onExpand={this.onExpand}
+              unbaggedMetrics={filteredUnbaggedMetricKeys}
+              unbaggedParams={filteredUnbaggedParamKeys}
+              onAddBagged={this.addBagged}
+              onRemoveBagged={this.removeBagged}
+              nextPageToken={nextPageToken}
+              handleLoadMoreRuns={handleLoadMoreRuns}
+              loadingMore={loadingMore}
+            />
+          )}
         </div>
       </div>
     );
@@ -657,7 +658,7 @@ export class ExperimentView extends Component {
     lifecycleFilterInput,
     orderByKey,
     orderByAsc,
-    categorizedCheckedKeys
+    categorizedCheckedKeys,
   }) {
     const myParamKeyFilterInput =
       paramKeyFilterInput !== undefined ? paramKeyFilterInput : this.state.paramKeyFilterInput;
@@ -668,12 +669,16 @@ export class ExperimentView extends Component {
       lifecycleFilterInput !== undefined ? lifecycleFilterInput : this.state.lifecycleFilterInput;
     const myOrderByKey = orderByKey !== undefined ? orderByKey : this.props.orderByKey;
     const myOrderByAsc = orderByAsc !== undefined ? orderByAsc : this.props.orderByAsc;
-    const columnsToWhitelist = categorizedCheckedKeys !== undefined ?
-      categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].map(name => ExperimentViewUtil.convertToCanonicalName(name)).concat(
-        categorizedCheckedKeys[ColumnTypes.METRICS].map(name => "metrics." + name),
-        categorizedCheckedKeys[ColumnTypes.PARAMS].map(name => "params." + name),
-        categorizedCheckedKeys[ColumnTypes.TAGS].map(name => "tags." + name),
-      ) : this.props.columnsToWhitelist;
+    const columnsToWhitelist =
+      categorizedCheckedKeys !== undefined
+        ? categorizedCheckedKeys[ColumnTypes.ATTRIBUTES]
+            .map((name) => ExperimentViewUtil.convertToCanonicalName(name))
+            .concat(
+              categorizedCheckedKeys[ColumnTypes.METRICS].map((name) => 'metrics.' + name),
+              categorizedCheckedKeys[ColumnTypes.PARAMS].map((name) => 'params.' + name),
+              categorizedCheckedKeys[ColumnTypes.TAGS].map((name) => 'tags.' + name),
+            )
+        : this.props.columnsToWhitelist;
     try {
       this.props.onSearch(
         myParamKeyFilterInput,
@@ -682,7 +687,7 @@ export class ExperimentView extends Component {
         myLifecycleFilterInput,
         myOrderByKey,
         myOrderByAsc,
-        columnsToWhitelist
+        columnsToWhitelist,
       );
     } catch (ex) {
       if (ex.errorMessage !== undefined) {
@@ -813,25 +818,28 @@ export class ExperimentView extends Component {
     const newPersistedState = new ExperimentViewPersistedState({
       showMultiColumns: this.state.persistedState.showMultiColumns,
     });
-    this.setState({
-      persistedState: newPersistedState.toJSON(),
-      categorizedCheckedKeys: {
-        [ColumnTypes.ATTRIBUTES]: Object.values(ExperimentViewUtil.AttributeColumnLabels),
-        [ColumnTypes.PARAMS]: this.props.paramKeyList,
-        [ColumnTypes.METRICS]: this.props.metricKeyList,
-        [ColumnTypes.TAGS]: this.props.tagKeyList,
+    this.setState(
+      {
+        persistedState: newPersistedState.toJSON(),
+        categorizedCheckedKeys: {
+          [ColumnTypes.ATTRIBUTES]: Object.values(ExperimentViewUtil.AttributeColumnLabels),
+          [ColumnTypes.PARAMS]: this.props.paramKeyList,
+          [ColumnTypes.METRICS]: this.props.metricKeyList,
+          [ColumnTypes.TAGS]: this.props.tagKeyList,
+        },
       },
-    }, () => {
-      this.snapshotComponentState();
-      this.initiateSearch({
-        paramKeyFilterInput: '',
-        metricKeyFilterInput: '',
-        searchInput: '',
-        lifecycleFilterInput: LIFECYCLE_FILTER.ACTIVE,
-        orderByKey: null,
-        orderByAsc: true,
-      });
-    });
+      () => {
+        this.snapshotComponentState();
+        this.initiateSearch({
+          paramKeyFilterInput: '',
+          metricKeyFilterInput: '',
+          searchInput: '',
+          lifecycleFilterInput: LIFECYCLE_FILTER.ACTIVE,
+          orderByKey: null,
+          orderByAsc: true,
+        });
+      },
+    );
   }
 
   onCompare() {

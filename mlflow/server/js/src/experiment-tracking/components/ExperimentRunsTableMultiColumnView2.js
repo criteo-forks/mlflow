@@ -194,7 +194,11 @@ export class ExperimentRunsTableMultiColumnView2 extends React.Component {
           },
           filter: false,
         },
-      ].filter((c) => categorizedCheckedKeys === undefined || categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].includes(c.headerName)),
+      ].filter(
+        (c) =>
+          categorizedCheckedKeys === undefined ||
+          categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].includes(c.headerName),
+      ),
       {
         headerName: 'Parameters',
         children: paramKeyList.map((paramKey, i) => {

@@ -96,18 +96,25 @@ export const restoreRunApi = (runUuid, id = getUUID()) => {
 };
 
 export const SEARCH_RUNS_API = 'SEARCH_RUNS_API';
-export const searchRunsApi = (experimentIds, filter, runViewType, orderBy, columnsToWhitelist, id = getUUID()) => {
-  var data = {
+export const searchRunsApi = (
+  experimentIds,
+  filter,
+  runViewType,
+  orderBy,
+  columnsToWhitelist,
+  id = getUUID(),
+) => {
+  let data = {
     experiment_ids: experimentIds,
     filter: filter,
     run_view_type: runViewType,
     max_results: SEARCH_MAX_RESULTS,
-    order_by: orderBy
+    order_by: orderBy,
   };
   if (columnsToWhitelist !== null) {
     data = {
       ...data,
-      columns_to_whitelist: { columns: columnsToWhitelist }
+      columns_to_whitelist: { columns: columnsToWhitelist },
     };
   }
   return {
@@ -125,19 +132,20 @@ export const loadMoreRunsApi = (
   orderBy,
   columnsToWhitelist,
   pageToken,
-  id = getUUID()) => {
-  var data = {
+  id = getUUID(),
+) => {
+  let data = {
     experiment_ids: experimentIds,
     filter: filter,
     run_view_type: runViewType,
     max_results: SEARCH_MAX_RESULTS,
     order_by: orderBy,
     page_token: pageToken,
-  }
+  };
   if (columnsToWhitelist !== null) {
     data = {
       ...data,
-      columns_to_whitelist: { columns: columnsToWhitelist }
+      columns_to_whitelist: { columns: columnsToWhitelist },
     };
   }
   return {
@@ -145,7 +153,7 @@ export const loadMoreRunsApi = (
     payload: wrapDeferred(MlflowService.searchRuns, data),
     meta: { id },
   };
-}
+};
 
 export const LIST_ARTIFACTS_API = 'LIST_ARTIFACTS_API';
 export const listArtifactsApi = (runUuid, path, id = getUUID()) => {

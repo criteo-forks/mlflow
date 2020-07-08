@@ -29,7 +29,8 @@ export class ExperimentPage extends Component {
         searchInput: urlState.search === undefined ? '' : urlState.search,
         orderByKey: urlState.orderByKey === undefined ? null : urlState.orderByKey,
         orderByAsc: urlState.orderByAsc === undefined ? true : urlState.orderByAsc === 'true',
-        columnsToWhitelist: urlState.columnsToWhitelist === undefined ? null : urlState.columnsToWhitelist,
+        columnsToWhitelist:
+          urlState.columnsToWhitelist === undefined ? null : urlState.columnsToWhitelist,
       },
       nextPageToken: null,
       loadingMore: false,
@@ -54,7 +55,14 @@ export class ExperimentPage extends Component {
       console.error(e);
     });
     this.props
-      .searchRunsApi([experimentId], searchInput, viewType, orderBy, columnsToWhitelist, this.searchRunsRequestId)
+      .searchRunsApi(
+        [experimentId],
+        searchInput,
+        viewType,
+        orderBy,
+        columnsToWhitelist,
+        this.searchRunsRequestId,
+      )
       .then(this.updateNextPageToken)
       .catch((e) => {
         Utils.logErrorAndNotifyUser(e);
@@ -163,7 +171,7 @@ export class ExperimentPage extends Component {
     lifecycleFilterInput,
     orderByKey,
     orderByAsc,
-    columnsToWhitelist
+    columnsToWhitelist,
   ) => {
     this.setState({
       persistedState: new ExperimentPagePersistedState({
@@ -256,7 +264,7 @@ export class ExperimentPage extends Component {
       state['orderByAsc'] = orderByAsc;
     }
     if (columnsToWhitelist) {
-      state['columnsToWhitelist'] = columnsToWhitelist
+      state['columnsToWhitelist'] = columnsToWhitelist;
     }
 
     const newUrl = `/experiments/${this.props.experimentId}/s?${Utils.getSearchUrlFromState(
