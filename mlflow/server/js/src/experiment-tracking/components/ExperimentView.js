@@ -370,7 +370,13 @@ export class ExperimentView extends Component {
         );
       } else {
         const index = name.indexOf('.');
-        categorizedCheckedKey[name.substr(0, index)].push(name.substr(index + 1));
+        const typecolumn = name.substr(0, index);
+        if (
+          typecolumn !== ColumnTypes.ATTRIBUTES &&
+          categorizedCheckedKey.hasOwnProperty(typecolumn)
+        ) {
+          categorizedCheckedKey[typecolumn].push(name.substr(index + 1));
+        }
       }
     });
     return categorizedCheckedKey;
@@ -651,6 +657,16 @@ export class ExperimentView extends Component {
     this.initiateSearch({ searchInput: all_conditions.join(' AND ') });
   }
 
+  convertCategorizedCheckedKeysToList(categorizedCheckedKeys) {
+    return categorizedCheckedKeys[ColumnTypes.ATTRIBUTES]
+      .map((name) => ExperimentViewUtil.convertToCanonicalName(name))
+      .concat(
+        categorizedCheckedKeys[ColumnTypes.METRICS].map((name) => 'metrics.' + name),
+        categorizedCheckedKeys[ColumnTypes.PARAMS].map((name) => 'params.' + name),
+        categorizedCheckedKeys[ColumnTypes.TAGS].map((name) => 'tags.' + name),
+      );
+  }
+
   initiateSearch({
     paramKeyFilterInput,
     metricKeyFilterInput,
@@ -671,13 +687,7 @@ export class ExperimentView extends Component {
     const myOrderByAsc = orderByAsc !== undefined ? orderByAsc : this.props.orderByAsc;
     const columnsToWhitelist =
       categorizedCheckedKeys !== undefined
-        ? categorizedCheckedKeys[ColumnTypes.ATTRIBUTES]
-            .map((name) => ExperimentViewUtil.convertToCanonicalName(name))
-            .concat(
-              categorizedCheckedKeys[ColumnTypes.METRICS].map((name) => 'metrics.' + name),
-              categorizedCheckedKeys[ColumnTypes.PARAMS].map((name) => 'params.' + name),
-              categorizedCheckedKeys[ColumnTypes.TAGS].map((name) => 'tags.' + name),
-            )
+        ? this.convertCategorizedCheckedKeysToList(categorizedCheckedKeys)
         : this.props.columnsToWhitelist;
     try {
       this.props.onSearch(
