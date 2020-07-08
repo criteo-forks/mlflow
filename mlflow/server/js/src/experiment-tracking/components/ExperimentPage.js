@@ -29,7 +29,7 @@ export class ExperimentPage extends Component {
         searchInput: urlState.search === undefined ? '' : urlState.search,
         orderByKey: urlState.orderByKey === undefined ? null : urlState.orderByKey,
         orderByAsc: urlState.orderByAsc === undefined ? true : urlState.orderByAsc === 'true',
-        columnsToWhitelist: null,
+        columnsToWhitelist: urlState.columnsToWhitelist === undefined ? null : urlState.columnsToWhitelist,
       },
       nextPageToken: null,
       loadingMore: false,
@@ -214,6 +214,7 @@ export class ExperimentPage extends Component {
       searchInput,
       orderByKey,
       orderByAsc,
+      columnsToWhitelist,
     });
   };
 
@@ -235,6 +236,7 @@ export class ExperimentPage extends Component {
     searchInput,
     orderByKey,
     orderByAsc,
+    columnsToWhitelist,
   }) {
     const state = {};
     if (paramKeyFilterString) {
@@ -253,6 +255,10 @@ export class ExperimentPage extends Component {
     if (orderByAsc === false) {
       state['orderByAsc'] = orderByAsc;
     }
+    if (columnsToWhitelist) {
+      state['columnsToWhitelist'] = columnsToWhitelist
+    }
+
     const newUrl = `/experiments/${this.props.experimentId}/s?${Utils.getSearchUrlFromState(
       state,
     )}`;
@@ -301,6 +307,7 @@ export class ExperimentPage extends Component {
         metricKeysList={this.state.metricsList}
         paramKeysList={this.state.paramsList}
         tagKeysList={this.state.tagsList}
+        columnsToWhitelist={this.state.persistedState.columnsToWhitelist}
       />
     );
   };

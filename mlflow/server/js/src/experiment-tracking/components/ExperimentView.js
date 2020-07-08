@@ -120,6 +120,8 @@ export class ExperimentView extends Component {
     handleLoadMoreRuns: PropTypes.func.isRequired,
     loadingMore: PropTypes.bool.isRequired,
     setExperimentTagApi: PropTypes.func.isRequired,
+
+    columnsToWhitelist: PropTypes.arrayOf(String),
   };
 
   /** Returns default values for state attributes that aren't persisted in local storage. */
@@ -339,7 +341,6 @@ export class ExperimentView extends Component {
       searchInput,
       lifecycleFilterInput,
     } = this.state;
-    this.setState({ categorizedCheckedKeys: categorizedCheckedKeys });
     const { orderByKey, orderByAsc } = this.props;
     this.initiateSearch({
       paramKeyFilterInput,
@@ -353,8 +354,30 @@ export class ExperimentView extends Component {
     )
   };
 
+  getCategorizedCheckedKeysFromList(columnsList) {
+    if (!columnsList) {
+      return undefined;
+    }
+    var categorizedCheckedKey = {
+      [ColumnTypes.ATTRIBUTES]: [],
+      [ColumnTypes.METRICS]: [],
+      [ColumnTypes.PARAMS]: [],
+      [ColumnTypes.TAGS]: [],
+    };
+    columnsList.forEach((name) => {
+      if (ExperimentViewUtil.MapCanonicalNameToAttribute.has(name)) {
+        categorizedCheckedKey[ColumnTypes.ATTRIBUTES].push(ExperimentViewUtil.convertToAttribute(name));
+      } else {
+        const index = name.indexOf('.');
+        categorizedCheckedKey[name.substr(0, index)].push(name.substr(index + 1));
+      }
+    });
+    return categorizedCheckedKey;
+  }
+
   getFilteredKeys(keyList, columnType) {
-    const { categorizedCheckedKeys } = this.state;
+    const { columnsToWhitelist } = this.props;
+    const categorizedCheckedKeys = this.getCategorizedCheckedKeysFromList(columnsToWhitelist);
     if (categorizedCheckedKeys === undefined) {
       return keyList;
     }
@@ -373,9 +396,11 @@ export class ExperimentView extends Component {
       tagKeyList,
       paramKeyList,
       metricKeyList,
+      columnsToWhitelist,
     } = this.props;
     const { experiment_id, name, artifact_location } = experiment;
-    const { persistedState, categorizedCheckedKeys } = this.state;
+    const { persistedState } = this.state;
+    const categorizedCheckedKeys = this.getCategorizedCheckedKeysFromList(columnsToWhitelist);
     const { unbaggedParams, unbaggedMetrics } = persistedState;
 
     const filteredParamKeys = this.getFilteredKeys(paramKeyList, ColumnTypes.PARAMS);
@@ -643,12 +668,12 @@ export class ExperimentView extends Component {
       lifecycleFilterInput !== undefined ? lifecycleFilterInput : this.state.lifecycleFilterInput;
     const myOrderByKey = orderByKey !== undefined ? orderByKey : this.props.orderByKey;
     const myOrderByAsc = orderByAsc !== undefined ? orderByAsc : this.props.orderByAsc;
-    const myCategorizedCheckedKeys = categorizedCheckedKeys !== undefined ? categorizedCheckedKeys : this.state.categorizedCheckedKeys;
-    const columnsToWhitelist = myCategorizedCheckedKeys !== undefined ? myCategorizedCheckedKeys[ColumnTypes.ATTRIBUTES].concat(
-      myCategorizedCheckedKeys[ColumnTypes.METRICS].map(name => "metrics." + name),
-      myCategorizedCheckedKeys[ColumnTypes.PARAMS].map(name => "params." + name),
-      myCategorizedCheckedKeys[ColumnTypes.TAGS].map(name => "tags." + name),
-    ) : null;
+    const columnsToWhitelist = categorizedCheckedKeys !== undefined ?
+      categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].map(name => ExperimentViewUtil.convertToCanonicalName(name)).concat(
+        categorizedCheckedKeys[ColumnTypes.METRICS].map(name => "metrics." + name),
+        categorizedCheckedKeys[ColumnTypes.PARAMS].map(name => "params." + name),
+        categorizedCheckedKeys[ColumnTypes.TAGS].map(name => "tags." + name),
+      ) : this.props.columnsToWhitelist;
     try {
       this.props.onSearch(
         myParamKeyFilterInput,

@@ -175,6 +175,7 @@ export default class ExperimentViewUtil {
     );
   }
 
+
   static AttributeColumnLabels = {
     DATE: 'Start Time',
     USER: 'User',
@@ -182,6 +183,31 @@ export default class ExperimentViewUtil {
     SOURCE: 'Source',
     VERSION: 'Version',
   };
+
+  static MapAttributeToCanonicalName = new Map([
+    ['Start Time', 'attributes.start_time'],
+    ['User', 'tags.`mlflow.user`'],
+    ['Run Name', 'tags.`mlflow.runName`'],
+    ['Source', 'tags.`mlflow.source.name`'],
+    ['Version', 'tags.`mlflow.source.git.commit`'],
+  ]);
+
+  static MapCanonicalNameToAttribute = new Map([
+    ['attributes.start_time', 'Start Time'],
+    ['tags.`mlflow.user`', 'User'],
+    ['tags.`mlflow.runName`', 'Run Name'],
+    ['tags.`mlflow.source.name`', 'Source'],
+    ['tags.`mlflow.source.git.commit`', 'Version'],
+  ]);
+
+
+  static convertToCanonicalName(attributeName) {
+    return this.MapAttributeToCanonicalName.get(attributeName)
+  }
+
+  static convertToAttribute(canonicalName) {
+    return this.MapCanonicalNameToAttribute.get(canonicalName);
+  }
 
   /**
    * Returns header-row table cells for columns containing run metadata.
