@@ -176,6 +176,7 @@ class TestRestStore(unittest.TestCase):
                                                  tags=[tag.to_proto() for tag in tags]),
                               self.generate_creds))
 
+
     @mock.patch('mlflow.utils.rest_utils.http_request')
     def test_transition_model_version_stage(self, mock_http):
         name = "model_1"
