@@ -174,7 +174,7 @@ class TestRestStore(unittest.TestCase):
                               CreateModelVersion(name="model_1", source="path/to/source",
                                                  run_id=run_id, run_link=run_link,
                                                  tags=[tag.to_proto() for tag in tags]),
-                              self.generate_creds))
+                              self.generate_creds)
 
 
     @mock.patch('mlflow.utils.rest_utils.http_request')
