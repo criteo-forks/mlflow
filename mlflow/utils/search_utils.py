@@ -21,9 +21,6 @@ import ast
 import shlex
 
 import sqlparse
-<< << << < HEAD
-== == == =
->>>>>> > mlflow/master
 
 
 class SearchUtils(object):
