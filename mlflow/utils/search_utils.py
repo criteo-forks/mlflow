@@ -12,7 +12,6 @@ from sqlparse.sql import (
     TokenList,
     IdentifierList,
 )
-from sqlparse.sql import Identifier, Token, Comparison, Statement, TokenList
 import base64
 import json
 import operator
