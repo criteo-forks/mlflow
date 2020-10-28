@@ -11,6 +11,7 @@ import {
   SET_MODEL_VERSION_TAG,
   DELETE_MODEL_VERSION_TAG,
   PARSE_MLMODEL_FILE,
+  GET_MODEL_VERSION_ARTIFACT_HTML,
 } from './actions';
 import { getProtoField } from './utils';
 import _ from 'lodash';
@@ -126,6 +127,31 @@ const mlModelArtifactByModelVersion = (state = {}, action) => {
   }
 };
 
+const mlModelArtifactHtmlByModelVersion = (state = {}, action) => {
+  switch (action.type) {
+    case fulfilled(GET_MODEL_VERSION_ARTIFACT_HTML): {
+      const html_model = action.payload.includes('Internal Server Error')
+        ? 'There is no model_data_id.html for this Criteo model'
+        : action.payload;
+      const { modelName, version } = action.meta;
+      return {
+        ...state,
+        [modelName]: {
+          ...state[modelName],
+          [version]: html_model,
+        },
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+export const getModelVersionHtml = (state, modelName, version) => {
+  const modelHtml = state.entities.mlModelArtifactHtmlByModelVersion[modelName];
+  return modelHtml && modelHtml[version];
+};
+
 export const getModelVersionSchemas = (state, modelName, version) => {
   const schemaMap = {};
   schemaMap['inputs'] = [];
@@ -145,6 +171,20 @@ export const getModelVersionSchemas = (state, modelName, version) => {
     }
   }
   return schemaMap;
+};
+
+export const getModelVersionFlavors = (state, modelName, version) => {
+  if (
+    state.entities.mlModelArtifactByModelVersion[modelName] &&
+    state.entities.mlModelArtifactByModelVersion[modelName][version]
+  ) {
+    const artifact = state.entities.mlModelArtifactByModelVersion[modelName][version];
+    if (artifact.flavors) {
+      const { flavors } = artifact;
+      return flavors;
+    }
+  }
+  return {};
 };
 
 export const getModelVersionSchemaInputsByIndex = (state, modelName, version) => {
@@ -344,4 +384,5 @@ export default {
   tagsByRegisteredModel,
   tagsByModelVersion,
   mlModelArtifactByModelVersion,
+  mlModelArtifactHtmlByModelVersion,
 };

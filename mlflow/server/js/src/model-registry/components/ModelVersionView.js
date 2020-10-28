@@ -22,12 +22,15 @@ import EditableTagsTableView from '../../common/components/EditableTagsTableView
 import { getModelVersionTags } from '../reducers';
 import { setModelVersionTagApi, deleteModelVersionTagApi } from '../actions';
 import { connect } from 'react-redux';
+import Iframe from 'react-iframe';
 
 export class ModelVersionViewImpl extends React.Component {
   static propTypes = {
     modelName: PropTypes.string,
     modelVersion: PropTypes.object,
     schema: PropTypes.object,
+    flavors: PropTypes.object,
+    htmlModel: PropTypes.string,
     runInfo: PropTypes.object,
     runDisplayName: PropTypes.string,
     handleStageTransitionDropdownSelect: PropTypes.func.isRequired,
@@ -218,6 +221,11 @@ export class ModelVersionViewImpl extends React.Component {
     }
   }
 
+  getBlobURL = (code, type) => {
+    const blob = new Blob([code], { type });
+    return URL.createObjectURL(blob);
+  };
+
   render() {
     const {
       modelName,
@@ -225,6 +233,8 @@ export class ModelVersionViewImpl extends React.Component {
       handleStageTransitionDropdownSelect,
       tags,
       schema,
+      flavors,
+      htmlModel,
     } = this.props;
     const { status, description } = modelVersion;
     const {
@@ -304,7 +314,21 @@ export class ModelVersionViewImpl extends React.Component {
           />
         </CollapsibleSection>
         <CollapsibleSection title='Schema'>
-          <SchemaTable schema={schema} />
+          {flavors && 'criteo' in flavors ? (
+            <Iframe
+              url=''
+              src={this.getBlobURL(htmlModel, 'text/html')}
+              width='100%'
+              height='500px'
+              id='html'
+              className='html-iframe'
+              display='block'
+              position='relative'
+              sandbox='allow-scripts'
+            />
+          ) : (
+            <SchemaTable schema={schema} />
+          )}
         </CollapsibleSection>
         <Modal
           title='Delete Model Version'
