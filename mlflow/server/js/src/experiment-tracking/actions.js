@@ -134,17 +134,28 @@ export const searchRunsPayload = ({
   filter,
   runViewType,
   orderBy,
+  columnsToWhitelist,
   pageToken,
   shouldFetchParents,
-}) =>
-  wrapDeferred(MlflowService.searchRuns, {
+}) => {
+  let data = {
     experiment_ids: experimentIds,
     filter: filter,
     run_view_type: runViewType,
     max_results: SEARCH_MAX_RESULTS,
     order_by: orderBy,
     page_token: pageToken,
-  }).then((res) => (shouldFetchParents ? fetchMissingParents(res) : res));
+  };
+  if (columnsToWhitelist !== null) {
+    data = {
+      ...data,
+      columns_to_whitelist: { columns: columnsToWhitelist },
+    };
+  }
+  return wrapDeferred(MlflowService.searchRuns, data).then((res) =>
+    shouldFetchParents ? fetchMissingParents(res) : res,
+  );
+};
 
 export const SEARCH_RUNS_API = 'SEARCH_RUNS_API';
 export const searchRunsApi = (params) => ({
@@ -226,6 +237,18 @@ export const setExperimentTagApi = (experimentId, tagName, tagValue, id = getUUI
   };
 };
 
+export const LIST_ALL_COLUMNS_API = 'LIST_ALL_COLUMNS_API';
+export const listAllColumnsApi = (experimentId, runViewType, id = getUUID()) => {
+  return {
+    type: LIST_ALL_COLUMNS_API,
+    payload: wrapDeferred(MlflowService.ListAllColumns, {
+      experiment_id: experimentId,
+      run_view_type: runViewType,
+    }),
+    meta: { id: id },
+  };
+};
+
 export const CLOSE_ERROR_MODAL = 'CLOSE_ERROR_MODAL';
 export const closeErrorModal = () => {
   return {
@@ -238,5 +261,14 @@ export const openErrorModal = (text) => {
   return {
     type: OPEN_ERROR_MODAL,
     text,
+  };
+};
+
+export const GET_TOKEN_API = 'GET_TOKEN_API';
+export const getTokenApi = (code, id = getUUID()) => {
+  return {
+    type: GET_TOKEN_API,
+    payload: wrapDeferred(MlflowService.GetToken, { code: code }),
+    meta: { id: id },
   };
 };
