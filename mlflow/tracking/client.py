@@ -18,6 +18,7 @@ from mlflow.exceptions import MlflowException
 from mlflow.protos.databricks_pb2 import FEATURE_DISABLED
 from mlflow.store.model_registry import SEARCH_REGISTERED_MODEL_MAX_RESULTS_DEFAULT
 from mlflow.store.tracking import SEARCH_MAX_RESULTS_DEFAULT
+from mlflow.tracking.criteo_authentication import register_criteo_authenticated_rest_store
 from mlflow.tracking._model_registry.client import ModelRegistryClient
 from mlflow.tracking._model_registry import utils as registry_utils
 from mlflow.tracking._model_registry import DEFAULT_AWAIT_MAX_SLEEP_SECONDS
@@ -57,6 +58,8 @@ class MlflowClient(object):
                              defaults to the service set by ``mlflow.tracking.set_registry_uri``. If
                              no such service was set, defaults to the tracking uri of the client.
         """
+        if "CRITEO_ENV" in os.environ and os.environ["CRITEO_ENV"] != "dev":
+            register_criteo_authenticated_rest_store()
         final_tracking_uri = utils._resolve_tracking_uri(tracking_uri)
         self._registry_uri = registry_utils._resolve_registry_uri(registry_uri, tracking_uri)
         self._tracking_client = TrackingServiceClient(final_tracking_uri)
@@ -837,6 +840,15 @@ class MlflowClient(object):
         """
         self._tracking_client.log_batch(run_id, metrics, params, tags)
 
+    def update_artifacts_location(self, run_id, artifact_path):
+        """
+        define a new path to store artifacts for a run
+
+        :param run_id: String ID of the run
+        :param artifact_path: overrides the experiment's default directory .
+        """
+        self._tracking_client.update_artifacts_location(run_id, artifact_path)
+
     def log_artifact(self, run_id, local_path, artifact_path=None):
         """
         Write a local file or directory to the remote ``artifact_uri``.
@@ -1438,6 +1450,7 @@ class MlflowClient(object):
         max_results=SEARCH_MAX_RESULTS_DEFAULT,
         order_by=None,
         page_token=None,
+        columns_to_whitelist=None,
     ):
         """
         Search experiments that fit the search criteria.
@@ -1452,6 +1465,8 @@ class MlflowClient(object):
                      The default ordering is to sort by ``start_time DESC``, then ``run_id``.
         :param page_token: Token specifying the next page of results. It should be obtained from
             a ``search_runs`` call.
+        :param columns_to_whitelist: select columns (tags, params, metrics) to read.
+            None means all columns
 
         :return: A list of :py:class:`mlflow.entities.Run` objects that satisfy the search
             expressions. If the underlying tracking store supports pagination, the token for
@@ -1518,7 +1533,13 @@ class MlflowClient(object):
             tags: {'s.release': '1.1.0-RC'}
         """
         return self._tracking_client.search_runs(
-            experiment_ids, filter_string, run_view_type, max_results, order_by, page_token
+            experiment_ids,
+            filter_string,
+            run_view_type,
+            max_results,
+            order_by,
+            page_token,
+            columns_to_whitelist,
         )
 
     # Registry API

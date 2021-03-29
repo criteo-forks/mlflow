@@ -1,4 +1,5 @@
 import os
+import time
 import logging
 
 from importlib.machinery import SourceFileLoader
@@ -29,6 +30,19 @@ alembic_files = [
     "../mlflow/temporary_db_migrations_for_pre_1_users/alembic.ini",
 ]
 extra_files = ["../mlflow/ml-package-versions.yml"]
+criteo_packages = []
+
+
+def _check_add_criteo_environment(package_name):
+    # Check both cases because soon criteois.lan will change to crto.in
+    if "JENKINS_URL" in os.environ and (
+        "criteois.lan" in os.environ["JENKINS_URL"] or "crto.in" in os.environ["JENKINS_URL"]
+    ):
+        criteo_packages.append("requests-gssapi")
+        return package_name + "+criteo." + str(int(time.time()))
+
+    return package_name
+
 
 """
 Minimal requirements for the skinny MLflow client which provides a limited
@@ -76,14 +90,15 @@ logging.debug("{} env var is set: {}".format(_MLFLOW_SKINNY_ENV_VAR, _is_mlflow_
 
 setup(
     name="mlflow" if not _is_mlflow_skinny else "mlflow-skinny",
-    version=version,
+    version=_check_add_criteo_environment(version),
     packages=find_packages(exclude=["tests", "tests.*"]),
     package_data={"mlflow": js_files + models_container_server_files + alembic_files + extra_files}
     if not _is_mlflow_skinny
     # include alembic files to enable usage of the skinny client with SQL databases
     # if users install sqlalchemy, alembic, and sqlparse independently
     else {"mlflow": alembic_files + extra_files},
-    install_requires=CORE_REQUIREMENTS if not _is_mlflow_skinny else SKINNY_REQUIREMENTS,
+    install_requires=(CORE_REQUIREMENTS if not _is_mlflow_skinny else SKINNY_REQUIREMENTS)
+    + criteo_packages,
     extras_require={
         "extras": [
             "scikit-learn",
