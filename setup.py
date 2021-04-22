@@ -8,9 +8,7 @@ from setuptools import setup, find_packages
 _MLFLOW_SKINNY_ENV_VAR = "MLFLOW_SKINNY"
 
 version = (
-    SourceFileLoader("mlflow.version", os.path.join("mlflow", "version.py"))
-    .load_module()
-    .VERSION
+    SourceFileLoader("mlflow.version", os.path.join("mlflow", "version.py")).load_module().VERSION
 )
 
 
@@ -38,8 +36,7 @@ criteo_packages = []
 def _check_add_criteo_environment(package_name):
     # Check both cases because soon criteois.lan will change to crto.in
     if "JENKINS_URL" in os.environ and (
-        "criteois.lan" in os.environ["JENKINS_URL"]
-        or "crto.in" in os.environ["JENKINS_URL"]
+        "criteois.lan" in os.environ["JENKINS_URL"] or "crto.in" in os.environ["JENKINS_URL"]
     ):
         criteo_packages.append("requests-gssapi")
         return package_name + "+criteo." + str(int(time.time()))
@@ -95,16 +92,12 @@ setup(
     name="mlflow" if not _is_mlflow_skinny else "mlflow-skinny",
     version=_check_add_criteo_environment(version),
     packages=find_packages(exclude=["tests", "tests.*"]),
-    package_data={
-        "mlflow": js_files + models_container_server_files + alembic_files + extra_files
-    }
+    package_data={"mlflow": js_files + models_container_server_files + alembic_files + extra_files}
     if not _is_mlflow_skinny
     # include alembic files to enable usage of the skinny client with SQL databases
     # if users install sqlalchemy, alembic, and sqlparse independently
     else {"mlflow": alembic_files + extra_files},
-    install_requires=(
-        CORE_REQUIREMENTS if not _is_mlflow_skinny else SKINNY_REQUIREMENTS
-    )
+    install_requires=(CORE_REQUIREMENTS if not _is_mlflow_skinny else SKINNY_REQUIREMENTS)
     + criteo_packages,
     extras_require={
         "extras": [
@@ -138,10 +131,7 @@ setup(
     else open("README_SKINNY.rst").read() + open("README.rst").read(),
     long_description_content_type="text/x-rst",
     license="Apache License 2.0",
-    classifiers=[
-        "Intended Audience :: Developers",
-        "Programming Language :: Python :: 3.6",
-    ],
+    classifiers=["Intended Audience :: Developers", "Programming Language :: Python :: 3.6",],
     keywords="ml ai databricks",
     url="https://mlflow.org/",
     python_requires=">=3.6",

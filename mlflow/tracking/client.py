@@ -30,9 +30,7 @@ from mlflow.exceptions import MlflowException
 from mlflow.protos.databricks_pb2 import FEATURE_DISABLED
 from mlflow.store.model_registry import SEARCH_REGISTERED_MODEL_MAX_RESULTS_DEFAULT
 from mlflow.store.tracking import SEARCH_MAX_RESULTS_DEFAULT
-from mlflow.tracking.criteo_authentication import (
-    register_criteo_authenticated_rest_store,
-)
+from mlflow.tracking.criteo_authentication import register_criteo_authenticated_rest_store
 from mlflow.tracking._model_registry.client import ModelRegistryClient
 from mlflow.tracking._model_registry import utils as registry_utils
 from mlflow.tracking._model_registry import DEFAULT_AWAIT_MAX_SLEEP_SECONDS
@@ -68,9 +66,7 @@ class MlflowClient(object):
     can keep the implementation of the tracking and registry clients independent from each other.
     """
 
-    def __init__(
-        self, tracking_uri: Optional[str] = None, registry_uri: Optional[str] = None
-    ):
+    def __init__(self, tracking_uri: Optional[str] = None, registry_uri: Optional[str] = None):
         """
         :param tracking_uri: Address of local or remote tracking server. If not provided, defaults
                              to the service set by ``mlflow.tracking.set_tracking_uri``. See
@@ -83,9 +79,7 @@ class MlflowClient(object):
         if "CRITEO_ENV" in os.environ and os.environ["CRITEO_ENV"] != "dev":
             register_criteo_authenticated_rest_store()
         final_tracking_uri = utils._resolve_tracking_uri(tracking_uri)
-        self._registry_uri = registry_utils._resolve_registry_uri(
-            registry_uri, tracking_uri
-        )
+        self._registry_uri = registry_utils._resolve_registry_uri(registry_uri, tracking_uri)
         self._tracking_client = TrackingServiceClient(final_tracking_uri)
         # `MlflowClient` also references a `ModelRegistryClient` instance that is provided by the
         # `MlflowClient._get_registry_client()` method. This `ModelRegistryClient` is not explicitly
@@ -121,9 +115,7 @@ class MlflowClient(object):
                 raise MlflowException(
                     "Model Registry features are not supported by the store with URI:"
                     " '{uri}'. Stores with the following URI schemes are supported:"
-                    " {schemes}.".format(
-                        uri=self._registry_uri, schemes=exc.supported_uri_schemes
-                    ),
+                    " {schemes}.".format(uri=self._registry_uri, schemes=exc.supported_uri_schemes),
                     FEATURE_DISABLED,
                 )
         return registry_client
@@ -453,9 +445,7 @@ class MlflowClient(object):
         """
         return self._tracking_client.get_experiment_by_name(name)
 
-    def create_experiment(
-        self, name: str, artifact_location: Optional[str] = None
-    ) -> str:
+    def create_experiment(self, name: str, artifact_location: Optional[str] = None) -> str:
         """Create an experiment.
 
         :param name: The experiment name. Must be unique.
@@ -1140,16 +1130,11 @@ class MlflowClient(object):
             elif "plotly" in sys.modules and _is_plotly_figure(figure):
                 figure.write_html(tmp_path, include_plotlyjs="cdn", auto_open=False)
             else:
-                raise TypeError(
-                    "Unsupported figure object type: '{}'".format(type(figure))
-                )
+                raise TypeError("Unsupported figure object type: '{}'".format(type(figure)))
 
     @experimental
     def log_image(
-        self,
-        run_id: str,
-        image: Union["numpy.ndarray", "PIL.Image.Image"],
-        artifact_file: str,
+        self, run_id: str, image: Union["numpy.ndarray", "PIL.Image.Image"], artifact_file: str,
     ) -> None:
         """
         Log an image as an artifact. The following image objects are supported:
@@ -1230,9 +1215,7 @@ class MlflowClient(object):
             if x.min() < low or x.max() > high:
                 msg = (
                     "Out-of-range values are detected. "
-                    "Clipping array (dtype: '{}') to [{}, {}]".format(
-                        x.dtype, low, high
-                    )
+                    "Clipping array (dtype: '{}') to [{}, {}]".format(x.dtype, low, high)
                 )
                 _logger.warning(msg)
                 x = np.clip(x, low, high)
@@ -1274,9 +1257,7 @@ class MlflowClient(object):
 
                 if image.ndim not in [2, 3]:
                     raise ValueError(
-                        "`image` must be a 2D or 3D array but got a {}D array".format(
-                            image.ndim
-                        )
+                        "`image` must be a 2D or 3D array but got a {}D array".format(image.ndim)
                     )
 
                 if (image.ndim == 3) and (image.shape[2] not in [1, 3, 4]):
@@ -1295,9 +1276,7 @@ class MlflowClient(object):
                 Image.fromarray(image).save(tmp_path)
 
             else:
-                raise TypeError(
-                    "Unsupported image object type: '{}'".format(type(image))
-                )
+                raise TypeError("Unsupported image object type: '{}'".format(type(image)))
 
     def _record_logged_model(self, run_id, mlflow_model):
         """
@@ -1359,9 +1338,7 @@ class MlflowClient(object):
         """
         return self._tracking_client.list_artifacts(run_id, path)
 
-    def download_artifacts(
-        self, run_id: str, path: str, dst_path: Optional[str] = None
-    ) -> str:
+    def download_artifacts(self, run_id: str, path: str, dst_path: Optional[str] = None) -> str:
         """
         Download an artifact file or directory from a run to a local directory if applicable,
         and return a local path for it.
@@ -1619,10 +1596,7 @@ class MlflowClient(object):
     # Registered Model Methods
 
     def create_registered_model(
-        self,
-        name: str,
-        tags: Optional[Dict[str, Any]] = None,
-        description: Optional[str] = None,
+        self, name: str, tags: Optional[Dict[str, Any]] = None, description: Optional[str] = None,
     ) -> RegisteredModel:
         """
         Create a new registered model in backend store.
@@ -1661,9 +1635,7 @@ class MlflowClient(object):
             tags: {'nlp.framework': 'Spark NLP'}
             description: This sentiment analysis model classifies the tone-happy, sad, angry.
         """
-        return self._get_registry_client().create_registered_model(
-            name, tags, description
-        )
+        return self._get_registry_client().create_registered_model(name, tags, description)
 
     def rename_registered_model(self, name: str, new_name: str) -> RegisteredModel:
         """
@@ -1760,9 +1732,7 @@ class MlflowClient(object):
             description: This sentiment analysis model classifies tweets' tone: happy, sad, angry.
         """
         if description is None:
-            raise MlflowException(
-                "Attempting to update registered model with no new field values."
-            )
+            raise MlflowException("Attempting to update registered model with no new field values.")
 
         return self._get_registry_client().update_registered_model(
             name=name, description=description
@@ -1871,9 +1841,7 @@ class MlflowClient(object):
             tags: {'t2': 't2'}
             description: description2
         """
-        return self._get_registry_client().list_registered_models(
-            max_results, page_token
-        )
+        return self._get_registry_client().list_registered_models(max_results, page_token)
 
     def search_registered_models(
         self,
@@ -2224,11 +2192,7 @@ class MlflowClient(object):
             Stage: None
         """
         tracking_uri = self._tracking_client.tracking_uri
-        if (
-            not run_link
-            and is_databricks_uri(tracking_uri)
-            and tracking_uri != self._registry_uri
-        ):
+        if not run_link and is_databricks_uri(tracking_uri) and tracking_uri != self._registry_uri:
             if not run_id:
                 eprint(
                     "Warning: no run_link will be recorded with the model version "
@@ -2277,9 +2241,7 @@ class MlflowClient(object):
             # to proceed, and users will need to pass in a databricks profile with the scheme:
             # databricks://scope:prefix and store the host and workspace-ID as a secret in the
             # Databricks Secret Manager with scope=<scope> and key=<prefix>-workspaceid.
-            workspace_host, workspace_id = get_workspace_info_from_databricks_secrets(
-                tracking_uri
-            )
+            workspace_host, workspace_id = get_workspace_info_from_databricks_secrets(tracking_uri)
             if not workspace_id:
                 print(
                     "No workspace ID specified; if your Databricks workspaces share the same"
@@ -2291,9 +2253,7 @@ class MlflowClient(object):
         # retrieve experiment ID of the run for the URL
         experiment_id = self.get_run(run_id).info.experiment_id
         if workspace_host and run_id and experiment_id:
-            return construct_run_url(
-                workspace_host, experiment_id, run_id, workspace_id
-            )
+            return construct_run_url(workspace_host, experiment_id, run_id, workspace_id)
 
     def update_model_version(
         self, name: str, version: str, description: Optional[str] = None
@@ -2356,20 +2316,14 @@ class MlflowClient(object):
             Description: A new version of the model using ensemble trees
         """
         if description is None:
-            raise MlflowException(
-                "Attempting to update model version with no new field values."
-            )
+            raise MlflowException("Attempting to update model version with no new field values.")
 
         return self._get_registry_client().update_model_version(
             name=name, version=version, description=description
         )
 
     def transition_model_version_stage(
-        self,
-        name: str,
-        version: str,
-        stage: str,
-        archive_existing_versions: bool = False,
+        self, name: str, version: str, stage: str, archive_existing_versions: bool = False,
     ) -> ModelVersion:
         """
         Update model version stage.
@@ -2697,9 +2651,7 @@ class MlflowClient(object):
         """
         return ALL_STAGES
 
-    def set_model_version_tag(
-        self, name: str, version: str, key: str, value: Any
-    ) -> None:
+    def set_model_version_tag(self, name: str, version: str, key: str, value: Any) -> None:
         """
         Set a tag for the model version.
 
