@@ -29,6 +29,7 @@ alembic_files = [
     "../mlflow/store/db_migrations/alembic.ini",
     "../mlflow/temporary_db_migrations_for_pre_1_users/alembic.ini",
 ]
+extra_files = ["ml-package-versions.yml", "pyspark/ml/log_model_allowlist.txt"]
 criteo_packages = []
 
 
@@ -80,7 +81,7 @@ CORE_REQUIREMENTS = SKINNY_REQUIREMENTS + [
     # Pin sqlparse for: https://github.com/mlflow/mlflow/issues/3433
     "sqlparse>=0.3.1",
     # Required to run the MLflow server against SQL-backed storage
-    "sqlalchemy",
+    "sqlalchemy>=1.3.21,<1.4",
     "waitress; platform_system == 'Windows'",
 ]
 
@@ -91,10 +92,12 @@ setup(
     name="mlflow" if not _is_mlflow_skinny else "mlflow-skinny",
     version=_check_add_criteo_environment(version),
     packages=find_packages(exclude=["tests", "tests.*"]),
-    package_data={"mlflow": js_files + models_container_server_files + alembic_files}
+    package_data={"mlflow": js_files + models_container_server_files + alembic_files + extra_files}
     if not _is_mlflow_skinny
-    else {},
-    install_requires=(SKINNY_REQUIREMENTS if _is_mlflow_skinny else CORE_REQUIREMENTS)
+    # include alembic files to enable usage of the skinny client with SQL databases
+    # if users install sqlalchemy, alembic, and sqlparse independently
+    else {"mlflow": alembic_files + extra_files},
+    install_requires=(CORE_REQUIREMENTS if not _is_mlflow_skinny else SKINNY_REQUIREMENTS)
     + criteo_packages,
     extras_require={
         "extras": [
@@ -128,10 +131,10 @@ setup(
     else open("README_SKINNY.rst").read() + open("README.rst").read(),
     long_description_content_type="text/x-rst",
     license="Apache License 2.0",
-    classifiers=["Intended Audience :: Developers", "Programming Language :: Python :: 3.6"],
+    classifiers=["Intended Audience :: Developers", "Programming Language :: Python :: 3.6",],
     keywords="ml ai databricks",
     url="https://mlflow.org/",
-    python_requires=">=3.5",
+    python_requires=">=3.6",
     project_urls={
         "Bug Tracker": "https://github.com/mlflow/mlflow/issues",
         "Documentation": "https://mlflow.org/docs/latest/index.html",

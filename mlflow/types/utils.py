@@ -47,6 +47,29 @@ def _get_tensor_shape(data: np.ndarray, variable_dimension: Optional[int] = 0) -
     return tuple(variable_input_data_shape)
 
 
+def clean_tensor_type(dtype: np.dtype):
+    """
+    This method strips away the size information stored in flexible datatypes such as np.str_ and
+    np.bytes_. Other numpy dtypes are returned unchanged.
+
+    :param dtype: Numpy dtype of a tensor
+    :return: dtype: Cleaned numpy dtype
+    """
+    if not isinstance(dtype, np.dtype):
+        raise TypeError(
+            "Expected `type` to be instance of `{0}`, received `{1}`".format(
+                np.dtype, dtype.__class__
+            )
+        )
+
+    # Special casing for np.str_ and np.bytes_
+    if dtype.char == "U":
+        return np.dtype("str")
+    elif dtype.char == "S":
+        return np.dtype("bytes")
+    return dtype
+
+
 def _infer_schema(data: Any) -> Schema:
     """
     Infer an MLflow schema from a dataset.
@@ -81,7 +104,13 @@ def _infer_schema(data: Any) -> Schema:
             ndarray = data[name]
             if not isinstance(ndarray, np.ndarray):
                 raise TypeError("Data in the dictionary must be of type numpy.ndarray")
-            res.append(TensorSpec(type=ndarray.dtype, shape=_get_tensor_shape(ndarray), name=name))
+            res.append(
+                TensorSpec(
+                    type=clean_tensor_type(ndarray.dtype),
+                    shape=_get_tensor_shape(ndarray),
+                    name=name,
+                )
+            )
         schema = Schema(res)
     elif isinstance(data, pd.Series):
         schema = Schema([ColSpec(type=_infer_pandas_column(data))])
@@ -90,7 +119,9 @@ def _infer_schema(data: Any) -> Schema:
             [ColSpec(type=_infer_pandas_column(data[col]), name=col) for col in data.columns]
         )
     elif isinstance(data, np.ndarray):
-        schema = Schema([TensorSpec(type=data.dtype, shape=_get_tensor_shape(data))])
+        schema = Schema(
+            [TensorSpec(type=clean_tensor_type(data.dtype), shape=_get_tensor_shape(data))]
+        )
     elif _is_spark_df(data):
         schema = Schema(
             [
@@ -161,6 +192,8 @@ def _infer_numpy_dtype(dtype) -> DataType:
             "Can not infer np.object without looking at the values, call "
             "_map_numpy_array instead."
         )
+    elif dtype.kind == "M":
+        return DataType.datetime
     raise MlflowException("Unsupported numpy data type '{0}', kind '{1}'".format(dtype, dtype.kind))
 
 
@@ -224,6 +257,9 @@ def _infer_spark_type(x) -> DataType:
         return DataType.string
     elif isinstance(x, pyspark.sql.types.BinaryType):
         return DataType.binary
+    # NB: Spark differentiates date and timestamps, so we coerce both to TimestampType.
+    elif isinstance(x, (pyspark.sql.types.DateType, pyspark.sql.types.TimestampType)):
+        return DataType.datetime
     else:
         raise Exception(
             "Unsupported Spark Type '{}', MLflow schema is only supported for scalar "
