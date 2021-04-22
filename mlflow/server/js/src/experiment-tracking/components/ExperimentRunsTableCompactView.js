@@ -111,7 +111,7 @@ export class ExperimentRunsTableCompactView extends React.Component {
     numRunsFromLatestSearch: PropTypes.number,
     handleLoadMoreRuns: PropTypes.func.isRequired,
     loadingMore: PropTypes.bool.isRequired,
-    categorizedUncheckedKeys: PropTypes.object.isRequired,
+    categorizedCheckedKeys: PropTypes.object.isRequired,
     nestChildren: PropTypes.bool,
   };
 
@@ -135,7 +135,7 @@ export class ExperimentRunsTableCompactView extends React.Component {
       unbaggedMetrics,
       unbaggedParams,
       onRemoveBagged,
-      categorizedUncheckedKeys,
+      categorizedCheckedKeys,
     } = this.props;
     const paramsMap = ExperimentViewUtil.toParamsMap(paramsList[idx]);
     const metricsMap = ExperimentViewUtil.toMetricsMap(metricsList[idx]);
@@ -155,14 +155,14 @@ export class ExperimentRunsTableCompactView extends React.Component {
         'div',
       ),
     ];
-    const excludedTagsSet = new Set(categorizedUncheckedKeys[ColumnTypes.TAGS]);
+    const includedTagsSet = new Set(categorizedCheckedKeys[ColumnTypes.TAGS]);
     ExperimentViewUtil.getRunInfoCellsForRow(
       runInfo,
-      _.pickBy(tagsList[idx], (t) => !excludedTagsSet.has(t.key)),
+      _.pickBy(tagsList[idx], (t) => includedTagsSet.has(t.key)),
       isParent,
       'div',
       this.handleCellToggle,
-      categorizedUncheckedKeys[ColumnTypes.ATTRIBUTES],
+      categorizedCheckedKeys[ColumnTypes.ATTRIBUTES],
     ).forEach((col) => rowContents.push(col));
     rowContents.push(
       ExperimentViewUtil.getLinkedModelCell(modelVersionInfo, this.handleCellToggle),
@@ -382,7 +382,7 @@ export class ExperimentRunsTableCompactView extends React.Component {
       numRunsFromLatestSearch,
       loadingMore,
       handleLoadMoreRuns,
-      categorizedUncheckedKeys,
+      categorizedCheckedKeys,
       nestChildren,
     } = this.props;
     const rows = ExperimentViewUtil.getRowRenderMetadata({
@@ -403,7 +403,7 @@ export class ExperimentRunsTableCompactView extends React.Component {
       orderByKey,
       orderByAsc,
       'div',
-      categorizedUncheckedKeys[ColumnTypes.ATTRIBUTES],
+      categorizedCheckedKeys[ColumnTypes.ATTRIBUTES],
     ).forEach((headerCell) => headerCells.push(headerCell));
 
     this.getMetricParamHeaderCells().forEach((cell) => headerCells.push(cell));
@@ -462,7 +462,7 @@ export class ExperimentRunsTableCompactView extends React.Component {
               cellMeasurerProps.rowHeight = 32;
             }
             const numVisibleMetaColumns =
-              NUM_RUN_METADATA_COLS - categorizedUncheckedKeys[ColumnTypes.ATTRIBUTES].length;
+              NUM_RUN_METADATA_COLS - categorizedCheckedKeys[ColumnTypes.ATTRIBUTES].length;
             return [
               <Table
                 key='table'

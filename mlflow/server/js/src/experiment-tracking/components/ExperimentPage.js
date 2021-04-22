@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import './ExperimentPage.css';
 import PropTypes from 'prop-types';
-import { getExperimentApi, searchRunsApi, loadMoreRunsApi } from '../actions';
+import { getExperimentApi, searchRunsApi, loadMoreRunsApi, listAllColumnsApi } from '../actions';
 import { searchModelVersionsApi } from '../../model-registry/actions';
 import { connect } from 'react-redux';
 import ExperimentView from './ExperimentView';
@@ -49,7 +49,12 @@ export class ExperimentPage extends Component {
         searchInput: urlState.search === undefined ? '' : urlState.search,
         orderByKey: urlState.orderByKey === undefined ? null : urlState.orderByKey,
         orderByAsc: urlState.orderByAsc === undefined ? true : urlState.orderByAsc === 'true',
+        columnsToWhitelist:
+          urlState.columnsToWhitelist === undefined ? null : urlState.columnsToWhitelist,
       },
+      metricsList: [],
+      tagsList: [],
+      paramsList: [],
     };
   }
 
@@ -59,9 +64,24 @@ export class ExperimentPage extends Component {
   loadMoreRunsRequestId = getUUID();
 
   loadData() {
+    const { experimentId } = this.props;
+    const { lifecycleFilter } = this.state;
+    const viewType = lifecycleFilterToRunViewType(lifecycleFilter);
     this.props.getExperimentApi(this.props.experimentId, this.getExperimentRequestId).catch((e) => {
       console.error(e);
     });
+    this.props
+      .listAllColumnsApi(experimentId, viewType)
+      .then((response = {}) => {
+        this.setState({
+          metricsList: response.value.metrics,
+          tagsList: response.value.tags,
+          paramsList: response.value.params,
+        });
+      })
+      .catch((e) => {
+        Utils.logErrorAndNotifyUser(e);
+      });
 
     this.handleGettingRuns(this.props.searchRunsApi, this.searchRunsRequestId);
   }
@@ -103,7 +123,7 @@ export class ExperimentPage extends Component {
 
   handleGettingRuns = (getRunsAction, requestId) => {
     const { persistedState, lifecycleFilter, nextPageToken } = this.state;
-    const { searchInput } = persistedState;
+    const { searchInput, columnsToWhitelist } = persistedState;
     const viewType = lifecycleFilterToRunViewType(lifecycleFilter);
     const orderBy = this.getOrderByExpr();
     const shouldFetchParents = this.shouldNestChildrenAndFetchParents();
@@ -115,6 +135,7 @@ export class ExperimentPage extends Component {
       pageToken: nextPageToken,
       shouldFetchParents,
       id: requestId,
+      columnsToWhitelist: columnsToWhitelist,
     })
       .then(this.updateNextPageToken)
       .then(this.updateNumRunsFromLatestSearch)
@@ -136,6 +157,7 @@ export class ExperimentPage extends Component {
     searchRunsApi: PropTypes.func.isRequired,
     searchModelVersionsApi: PropTypes.func.isRequired,
     loadMoreRunsApi: PropTypes.func.isRequired,
+    listAllColumnsApi: PropTypes.func.isRequired,
     history: PropTypes.object.isRequired,
     location: PropTypes.object,
   };
@@ -186,6 +208,7 @@ export class ExperimentPage extends Component {
     orderByKey,
     orderByAsc,
     modelVersionFilterInput,
+    columnsToWhitelist,
   ) => {
     this.updateUrlWithSearchFilter({
       paramKeyFilterString,
@@ -193,6 +216,7 @@ export class ExperimentPage extends Component {
       searchInput,
       orderByKey,
       orderByAsc,
+      columnsToWhitelist,
     });
 
     this.setState(
@@ -203,6 +227,7 @@ export class ExperimentPage extends Component {
           searchInput,
           orderByKey,
           orderByAsc,
+          columnsToWhitelist,
         }).toJSON(),
         lifecycleFilter: lifecycleFilterInput,
         modelVersionFilter: modelVersionFilterInput,
@@ -210,6 +235,21 @@ export class ExperimentPage extends Component {
       },
       () => this.handleGettingRuns(this.props.searchRunsApi, this.searchRunsRequestId),
     );
+    this.props
+      .listAllColumnsApi(
+        this.props.experimentId,
+        lifecycleFilterToRunViewType(lifecycleFilterInput),
+      )
+      .then((response = {}) => {
+        this.setState({
+          metricsList: response.value.metrics,
+          tagsList: response.value.tags,
+          paramsList: response.value.params,
+        });
+      })
+      .catch((e) => {
+        Utils.logErrorAndNotifyUser(e);
+      });
   };
 
   getOrderByExpr() {
@@ -231,6 +271,7 @@ export class ExperimentPage extends Component {
     searchInput,
     orderByKey,
     orderByAsc,
+    columnsToWhitelist,
   }) {
     const state = {};
     if (paramKeyFilterString) {
@@ -249,6 +290,10 @@ export class ExperimentPage extends Component {
     if (orderByAsc === false) {
       state['orderByAsc'] = orderByAsc;
     }
+    if (columnsToWhitelist) {
+      state['columnsToWhitelist'] = columnsToWhitelist;
+    }
+
     const newUrl = `/experiments/${this.props.experimentId}/s?${Utils.getSearchUrlFromState(
       state,
     )}`;
@@ -304,6 +349,10 @@ export class ExperimentPage extends Component {
         numRunsFromLatestSearch={this.state.numRunsFromLatestSearch}
         handleLoadMoreRuns={this.handleLoadMoreRuns}
         loadingMore={this.state.loadingMore}
+        metricKeysList={this.state.metricsList}
+        paramKeysList={this.state.paramsList}
+        tagKeysList={this.state.tagsList}
+        columnsToWhitelist={this.state.persistedState.columnsToWhitelist}
         nestChildren={this.shouldNestChildrenAndFetchParents(orderByKey, searchInput)}
       />
     );
@@ -328,6 +377,7 @@ const mapDispatchToProps = {
   getExperimentApi,
   searchRunsApi,
   loadMoreRunsApi,
+  listAllColumnsApi,
   searchModelVersionsApi,
 };
 

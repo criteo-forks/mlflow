@@ -56,6 +56,7 @@ export class RunPageImpl extends Component {
       }
       return null;
     }
+
     return (
       <RunView
         runUuid={this.props.runUuid}
