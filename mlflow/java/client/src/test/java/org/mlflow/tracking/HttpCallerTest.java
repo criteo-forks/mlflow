@@ -158,6 +158,7 @@ public class HttpCallerTest {
     ex = Assert.expectThrows(MlflowHttpException.class,
             () -> caller.post("some/path", "{\"attr\":\"val\"}"));
     Assert.assertEquals(500, ex.getStatusCode());
+  }
 
   @Test
   public void testRefreshTokenOn401() throws IOException {
