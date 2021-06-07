@@ -12,6 +12,8 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
+from languagesections import *
+import mlflow.version
 import sys
 import os
 
@@ -66,7 +68,6 @@ author = "MLflow"
 # built documents.
 #
 
-import mlflow.version
 
 # The short X.Y version.
 version = mlflow.version.VERSION

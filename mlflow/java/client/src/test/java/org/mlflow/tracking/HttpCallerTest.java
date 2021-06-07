@@ -24,19 +24,23 @@ public class HttpCallerTest {
 
   static CloseableHttpResponse response200 = mock(CloseableHttpResponse.class);
   static CloseableHttpResponse response429 = mock(CloseableHttpResponse.class);
+  static CloseableHttpResponse response401 = mock(CloseableHttpResponse.class);
   static CloseableHttpResponse response500 = mock(CloseableHttpResponse.class);
   static HttpEntity entity200 = mock(HttpEntity.class);
+  static HttpEntity entity401 = mock(HttpEntity.class);
   static HttpEntity entity429 = mock(HttpEntity.class);
   static HttpEntity entity500 = mock(HttpEntity.class);
   static StatusLine statusLine200 = mock(StatusLine.class);
+  static StatusLine statusLine401 = mock(StatusLine.class);
   static StatusLine statusLine429 = mock(StatusLine.class);
   static StatusLine statusLine500 = mock(StatusLine.class);
   static String expectedResponseText = "expected response text.";
+  static MlflowHostCreds mlflowHostCreds = mock(BasicMlflowHostCreds.class);
 
   MlflowHttpCaller caller = new MlflowHttpCaller(new MlflowHostCredsProvider() {
     @Override
     public MlflowHostCreds getHostCreds() {
-      return new BasicMlflowHostCreds("http://some/host");
+      return mlflowHostCreds;
     }
 
     @Override
@@ -48,6 +52,8 @@ public class HttpCallerTest {
   @BeforeSuite
   public void beforeAll() throws IOException {
     when(statusLine200.getStatusCode()).thenReturn(200);
+    when(statusLine429.getStatusCode()).thenReturn(429);
+    when(statusLine401.getStatusCode()).thenReturn(401);
     when(response200.getStatusLine()).thenReturn(statusLine200);
     when(entity200.getContent()).thenAnswer(
       i -> new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8))
@@ -65,6 +71,9 @@ public class HttpCallerTest {
       i -> new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8))
     );
     when(response500.getEntity()).thenReturn(entity500);
+    when(response401.getStatusLine()).thenReturn(statusLine401);
+    when(response401.getEntity()).thenReturn(entity401);
+    when(mlflowHostCreds.getToken(true)).thenReturn("token");
   }
 
   @Test
@@ -149,5 +158,13 @@ public class HttpCallerTest {
     ex = Assert.expectThrows(MlflowHttpException.class,
             () -> caller.post("some/path", "{\"attr\":\"val\"}"));
     Assert.assertEquals(500, ex.getStatusCode());
+
+  @Test
+  public void testRefreshTokenOn401() throws IOException {
+    when(client.execute(any(HttpUriRequest.class)))
+            .thenReturn(response401) // sleep for 1 ms
+            .thenReturn(response200);
+    caller.get("some/path");
+    verify(mlflowHostCreds, times(1)).getToken(true);
   }
 }
