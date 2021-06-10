@@ -22,16 +22,19 @@ public class HttpCallerTest {
 
   static CloseableHttpClient client = mock(CloseableHttpClient.class);
 
-  static CloseableHttpResponse response429 = mock(CloseableHttpResponse.class);
   static CloseableHttpResponse response200 = mock(CloseableHttpResponse.class);
+  static CloseableHttpResponse response429 = mock(CloseableHttpResponse.class);
   static CloseableHttpResponse response401 = mock(CloseableHttpResponse.class);
-  static StatusLine statusLine200 = mock(StatusLine.class);
+  static CloseableHttpResponse response500 = mock(CloseableHttpResponse.class);
   static HttpEntity entity200 = mock(HttpEntity.class);
-  static HttpEntity entity429 = mock(HttpEntity.class);
   static HttpEntity entity401 = mock(HttpEntity.class);
-  static String expectedResponseText = "expected response text.";
-  static StatusLine statusLine429 = mock(StatusLine.class);
+  static HttpEntity entity429 = mock(HttpEntity.class);
+  static HttpEntity entity500 = mock(HttpEntity.class);
+  static StatusLine statusLine200 = mock(StatusLine.class);
   static StatusLine statusLine401 = mock(StatusLine.class);
+  static StatusLine statusLine429 = mock(StatusLine.class);
+  static StatusLine statusLine500 = mock(StatusLine.class);
+  static String expectedResponseText = "expected response text.";
   static MlflowHostCreds mlflowHostCreds = mock(BasicMlflowHostCreds.class);
 
   MlflowHttpCaller caller = new MlflowHttpCaller(new MlflowHostCredsProvider() {
@@ -44,7 +47,7 @@ public class HttpCallerTest {
     public void refresh() {
       // pass
     }
-  }, 4, 1, client);
+  }, 4, 1, 3, client);
 
   @BeforeSuite
   public void beforeAll() throws IOException {
@@ -52,24 +55,29 @@ public class HttpCallerTest {
     when(statusLine429.getStatusCode()).thenReturn(429);
     when(statusLine401.getStatusCode()).thenReturn(401);
     when(response200.getStatusLine()).thenReturn(statusLine200);
-    when(entity200.getContent())
-            .thenReturn(
-                    new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8)))
-            .thenReturn(new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8)));
-    when(entity429.getContent())
-            .thenReturn(
-                    new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8)))
-            .thenReturn(new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8)));
+    when(entity200.getContent()).thenAnswer(
+      i -> new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8))
+    );
     when(response200.getEntity()).thenReturn(entity200);
+    when(statusLine429.getStatusCode()).thenReturn(429);
     when(response429.getStatusLine()).thenReturn(statusLine429);
+    when(entity429.getContent()).thenAnswer(
+      i -> new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8))
+    );
     when(response429.getEntity()).thenReturn(entity429);
+    when(statusLine500.getStatusCode()).thenReturn(500);
+    when(response500.getStatusLine()).thenReturn(statusLine500);
+    when(entity500.getContent()).thenAnswer(
+      i -> new ByteArrayInputStream(expectedResponseText.getBytes(StandardCharsets.UTF_8))
+    );
+    when(response500.getEntity()).thenReturn(entity500);
     when(response401.getStatusLine()).thenReturn(statusLine401);
     when(response401.getEntity()).thenReturn(entity401);
     when(mlflowHostCreds.getToken(true)).thenReturn("token");
   }
 
   @Test
-  public void testMultipleRetries() throws IOException {
+  public void testRequestsAreRetriedFor429s() throws IOException {
     when(client.execute(any(HttpUriRequest.class)))
             .thenReturn(response429) // sleep for 1 ms
             .thenReturn(response429) // sleep for 2 ms
@@ -86,7 +94,7 @@ public class HttpCallerTest {
   }
 
   @Test
-  public void testMaxRetryIntervalFor429s() throws IOException {
+  public void testMaxRetryIntervalIsRespectedFor429s() throws IOException {
     when(client.execute(any(HttpUriRequest.class)))
             .thenReturn(response429) // sleep for 1 ms
             .thenReturn(response429) // sleep for 2 ms
@@ -96,6 +104,7 @@ public class HttpCallerTest {
     MlflowHttpException ex = Assert.expectThrows(MlflowHttpException.class,
             () -> caller.get("some/path"));
     Assert.assertEquals(429, ex.getStatusCode());
+
     when(client.execute(any(HttpUriRequest.class)))
             .thenReturn(response429) // sleep for 1 ms
             .thenReturn(response429) // sleep for 2 ms
@@ -105,6 +114,50 @@ public class HttpCallerTest {
     ex = Assert.expectThrows(MlflowHttpException.class,
             () -> caller.post("some/path", "{\"attr\":\"val\"}"));
     Assert.assertEquals(429, ex.getStatusCode());
+  }
+
+  @Test
+  public void testRequestsAreRetriedFor500s() throws IOException {
+    when(client.execute(any(HttpUriRequest.class)))
+            .thenReturn(response500)
+            .thenReturn(response429)
+            .thenReturn(response429)
+            .thenReturn(response500)
+            .thenReturn(response429)
+            .thenReturn(response429)
+            .thenReturn(response200);
+    Assert.assertEquals(expectedResponseText, caller.get("some/path"));
+
+    when(client.execute(any(HttpUriRequest.class)))
+            .thenReturn(response500)
+            .thenReturn(response429)
+            .thenReturn(response429)
+            .thenReturn(response500)
+            .thenReturn(response429)
+            .thenReturn(response429)
+            .thenReturn(response200);
+    Assert.assertEquals(expectedResponseText, caller.post("some/path", "{\"attr\":\"val\"}"));
+  }
+
+  @Test
+  public void testMaxRetryAttemptsIsRespectedFor500s() throws IOException {
+    when(client.execute(any(HttpUriRequest.class)))
+            .thenReturn(response500)
+            .thenReturn(response500)
+            .thenReturn(response500) // last response before timing out
+            .thenReturn(response200);// should never be returned;
+    MlflowHttpException ex = Assert.expectThrows(MlflowHttpException.class,
+            () -> caller.get("some/path"));
+    Assert.assertEquals(500, ex.getStatusCode());
+
+    when(client.execute(any(HttpUriRequest.class)))
+            .thenReturn(response500)
+            .thenReturn(response500)
+            .thenReturn(response500) // last response before timing out
+            .thenReturn(response200);// should never be returned;
+    ex = Assert.expectThrows(MlflowHttpException.class,
+            () -> caller.post("some/path", "{\"attr\":\"val\"}"));
+    Assert.assertEquals(500, ex.getStatusCode());
   }
 
   @Test
