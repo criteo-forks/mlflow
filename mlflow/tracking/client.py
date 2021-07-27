@@ -13,7 +13,16 @@ import tempfile
 import yaml
 from typing import Any, Dict, Sequence, List, Optional, Union, TYPE_CHECKING
 
-from mlflow.entities import Experiment, Run, RunInfo, Param, Metric, RunTag, FileInfo, ViewType
+from mlflow.entities import (
+    Experiment,
+    Run,
+    RunInfo,
+    Param,
+    Metric,
+    RunTag,
+    FileInfo,
+    ViewType,
+)
 from mlflow.store.entities.paged_list import PagedList
 from mlflow.entities.model_registry import RegisteredModel, ModelVersion
 from mlflow.entities.model_registry.model_version_stages import ALL_STAGES
@@ -21,6 +30,7 @@ from mlflow.exceptions import MlflowException
 from mlflow.protos.databricks_pb2 import FEATURE_DISABLED
 from mlflow.store.model_registry import SEARCH_REGISTERED_MODEL_MAX_RESULTS_DEFAULT
 from mlflow.store.tracking import SEARCH_MAX_RESULTS_DEFAULT
+from mlflow.tracking.criteo_authentication import register_criteo_authenticated_rest_store
 from mlflow.tracking._model_registry.client import ModelRegistryClient
 from mlflow.tracking._model_registry import utils as registry_utils
 from mlflow.tracking._model_registry import DEFAULT_AWAIT_MAX_SLEEP_SECONDS
@@ -66,6 +76,8 @@ class MlflowClient(object):
                              defaults to the service set by ``mlflow.tracking.set_registry_uri``. If
                              no such service was set, defaults to the tracking uri of the client.
         """
+        if "CRITEO_ENV" in os.environ and os.environ["CRITEO_ENV"] != "dev":
+            register_criteo_authenticated_rest_store()
         final_tracking_uri = utils._resolve_tracking_uri(tracking_uri)
         self._registry_uri = registry_utils._resolve_registry_uri(registry_uri, tracking_uri)
         self._tracking_client = TrackingServiceClient(final_tracking_uri)
@@ -894,6 +906,15 @@ class MlflowClient(object):
         """
         self._tracking_client.log_batch(run_id, metrics, params, tags)
 
+    def update_artifacts_location(self, run_id, artifact_path):
+        """
+        define a new path to store artifacts for a run
+
+        :param run_id: String ID of the run
+        :param artifact_path: overrides the experiment's default directory .
+        """
+        self._tracking_client.update_artifacts_location(run_id, artifact_path)
+
     def log_artifact(self, run_id, local_path, artifact_path=None) -> None:
         """
         Write a local file or directory to the remote ``artifact_uri``.
@@ -1142,7 +1163,7 @@ class MlflowClient(object):
 
     @experimental
     def log_image(
-        self, run_id: str, image: Union["numpy.ndarray", "PIL.Image.Image"], artifact_file: str
+        self, run_id: str, image: Union["numpy.ndarray", "PIL.Image.Image"], artifact_file: str,
     ) -> None:
         """
         Log an image as an artifact. The following image objects are supported:
@@ -1507,6 +1528,7 @@ class MlflowClient(object):
         max_results: int = SEARCH_MAX_RESULTS_DEFAULT,
         order_by: Optional[List[str]] = None,
         page_token: Optional[str] = None,
+        columns_to_whitelist: Optional[List[str]] = None,
     ) -> PagedList[Run]:
         """
         Search experiments that fit the search criteria.
@@ -1521,6 +1543,8 @@ class MlflowClient(object):
                      The default ordering is to sort by ``start_time DESC``, then ``run_id``.
         :param page_token: Token specifying the next page of results. It should be obtained from
             a ``search_runs`` call.
+        :param columns_to_whitelist: select columns (tags, params, metrics) to read.
+            None means all columns
 
         :return: A :py:class:`PagedList <mlflow.store.entities.PagedList>` of
             :py:class:`Run <mlflow.entities.Run>` objects that satisfy the search expressions.
@@ -1588,7 +1612,13 @@ class MlflowClient(object):
             tags: {'s.release': '1.1.0-RC'}
         """
         return self._tracking_client.search_runs(
-            experiment_ids, filter_string, run_view_type, max_results, order_by, page_token
+            experiment_ids,
+            filter_string,
+            run_view_type,
+            max_results,
+            order_by,
+            page_token,
+            columns_to_whitelist,
         )
 
     # Registry API
@@ -1596,7 +1626,7 @@ class MlflowClient(object):
     # Registered Model Methods
 
     def create_registered_model(
-        self, name: str, tags: Optional[Dict[str, Any]] = None, description: Optional[str] = None
+        self, name: str, tags: Optional[Dict[str, Any]] = None, description: Optional[str] = None,
     ) -> RegisteredModel:
         """
         Create a new registered model in backend store.
@@ -2323,7 +2353,7 @@ class MlflowClient(object):
         )
 
     def transition_model_version_stage(
-        self, name: str, version: str, stage: str, archive_existing_versions: bool = False
+        self, name: str, version: str, stage: str, archive_existing_versions: bool = False,
     ) -> ModelVersion:
         """
         Update model version stage.

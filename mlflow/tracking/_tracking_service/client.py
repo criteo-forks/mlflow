@@ -6,6 +6,7 @@ exposed in the :py:mod:`mlflow.tracking` module.
 
 import time
 import os
+import posixpath
 
 from mlflow.store.tracking import SEARCH_MAX_RESULTS_DEFAULT
 from mlflow.tracking._tracking_service import utils
@@ -23,6 +24,13 @@ from mlflow.utils.mlflow_tags import MLFLOW_USER
 from mlflow.utils.string_utils import is_string_type
 from mlflow.utils.uri import add_databricks_profile_info_to_artifact_uri
 from collections import OrderedDict
+
+
+def ensure_run_id_in_path(path, run_id):
+    if run_id in path:
+        return path
+
+    return posixpath.join(path, run_id)
 
 
 class TrackingServiceClient(object):
@@ -299,6 +307,16 @@ class TrackingServiceClient(object):
             TrackingServiceClient._artifact_repos_cache[run_id] = artifact_repo
             return artifact_repo
 
+    def update_artifacts_location(self, run_id, artifact_path):
+        """
+        define a new path to store artifacts for a run
+
+        :param run_id: String ID of the run
+        :param artifact_path: overrides the experiment's default directory .
+        """
+        new_location = ensure_run_id_in_path(artifact_path, run_id)
+        self.store.update_artifacts_location(run_id, new_location)
+
     def log_artifact(self, run_id, local_path, artifact_path=None):
         """
         Write a local file or directory to the remote ``artifact_uri``.
@@ -384,6 +402,7 @@ class TrackingServiceClient(object):
         max_results=SEARCH_MAX_RESULTS_DEFAULT,
         order_by=None,
         page_token=None,
+        columns_to_whitelist=None,
     ):
         """
         Search experiments that fit the search criteria.
@@ -398,6 +417,8 @@ class TrackingServiceClient(object):
                      The default ordering is to sort by ``start_time DESC``, then ``run_id``.
         :param page_token: Token specifying the next page of results. It should be obtained from
             a ``search_runs`` call.
+        :param columns_to_whitelist: select columns (tags, params, metrics) to read.
+            None means all columns
 
         :return: A :py:class:`PagedList <mlflow.store.entities.PagedList>` of
             :py:class:`Run <mlflow.entities.Run>` objects that satisfy the search expressions.
@@ -413,4 +434,5 @@ class TrackingServiceClient(object):
             max_results=max_results,
             order_by=order_by,
             page_token=page_token,
+            columns_to_whitelist=columns_to_whitelist,
         )

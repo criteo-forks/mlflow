@@ -5,10 +5,12 @@ on:
     branches:
       - master
       - branch-[0-9]+.[0-9]+
+      - criteo-master
   pull_request:
     branches:
       - master
       - branch-[0-9]+.[0-9]+
+      - criteo-master
 
 # Use `bash` by default for all `run` steps in this workflow:
 # https://docs.github.com/en/actions/reference/workflow-syntax-for-github-actions#defaultsrun
@@ -219,10 +221,10 @@ jobs:
 
         # Clean up
         docker-compose down --rmi all --volumes
-    - name: Run anaconda compatibility tests
-      run: |
-        ./dev/test-anaconda-compatibility.sh "anaconda3:2020.11"
-        ./dev/test-anaconda-compatibility.sh "anaconda3:2019.03"
+#    - name: Run anaconda compatibility tests
+#      run: |
+#        ./dev/test-anaconda-compatibility.sh "anaconda3:2020.11"
+#        ./dev/test-anaconda-compatibility.sh "anaconda3:2019.03"
 
   java:
     runs-on: ubuntu-latest

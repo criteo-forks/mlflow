@@ -3,6 +3,9 @@ module.exports = async ({ core, context, github }) => {
   const { owner, repo } = context.repo;
   const { number: issue_number } = context.issue;
 
+  // Criteo ... just discard
+  return;
+  
   // Skip validation on pull requests created by the automation bot
   if (user.login === "mlflow-automation") {
     console.log(
@@ -10,6 +13,7 @@ module.exports = async ({ core, context, github }) => {
     );
     return;
   }
+  
 
   // Fetch release note category labels
   const labelsForRepoResp = await github.issues.listLabelsForRepo({
