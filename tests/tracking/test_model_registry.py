@@ -182,7 +182,7 @@ def test_list_registered_model_flow_paginated(mlflow_client, backend_store_uri, 
     ],
 )
 def test_search_registered_model_flow_paginated(
-    mlflow_client, backend_store_uri, max_results, filter_string, filter_func
+        mlflow_client, backend_store_uri, max_results, filter_string, filter_func
 ):
     names = ["CreateRMsearch{:03}".format(i) for i in range(29)]
     rms = [mlflow_client.create_registered_model(name) for name in names]
@@ -226,7 +226,7 @@ def test_update_registered_model_flow(mlflow_client, backend_store_uri):
 
     # update with no args is an error
     with pytest.raises(
-        MlflowException, match="Attempting to update registered model with no new field values"
+            MlflowException, match="Attempting to update registered model with no new field values"
     ):
         mlflow_client.update_registered_model(name=name, description=None)
 
@@ -280,7 +280,7 @@ def test_update_registered_model_flow(mlflow_client, backend_store_uri):
     # old named models are not accessible
     for old_name in [previous_name, name, new_name]:
         with pytest.raises(
-            MlflowException, match=r"Registered Model with name=UpdateRMTest( \d)? not found"
+                MlflowException, match=r"Registered Model with name=UpdateRMTest( \d)? not found"
         ):
             mlflow_client.get_registered_model(old_name)
 
@@ -386,7 +386,7 @@ def test_get_model_version(mlflow_client, backend_store_uri):
     assert model_version.version == "1"
 
     with pytest.raises(
-        MlflowException, match="INVALID_PARAMETER_VALUE: Model version must be an integer"
+            MlflowException, match="INVALID_PARAMETER_VALUE: Model version must be an integer"
     ):
         mlflow_client.get_model_version(name=name, version="something not correct")
 
