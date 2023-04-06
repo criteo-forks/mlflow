@@ -2,7 +2,7 @@
 import re
 
 
-VERSION = "1.23.1"
+VERSION = "1.23.2rc1"
 
 
 def is_release_version():
